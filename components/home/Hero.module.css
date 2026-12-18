@@ -1,0 +1,127 @@
+.heroBand {
+  position: relative;
+  overflow-x: clip;
+  background-color: var(--color-white);
+}
+
+/* Diffused Apricot & Lilac washes localized behind the tech stack row,
+   matching docs/brand/home-desktop.svg and docs/brand/home-mobile.svg */
+.atmosphericWash {
+  position: relative;
+  isolation: isolate;
+}
+
+.atmosphericWash::before,
+.atmosphericWash::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Mobile atmospheric washes (390px reference) */
+.atmosphericWash::before {
+  inset-block-start: -2rem;
+  inset-inline-start: -18%;
+  width: 82%;
+  height: 15.5rem;
+  background: radial-gradient(
+    ellipse 52% 52% at 50% 50%,
+    var(--color-apricot) 0%,
+    rgba(251, 226, 205, 0) 100%
+  );
+}
+
+.atmosphericWash::after {
+  inset-block-start: -1.75rem;
+  inset-inline-end: -14%;
+  width: 82%;
+  height: 16rem;
+  background: radial-gradient(
+    ellipse 52% 52% at 50% 50%,
+    var(--color-lilac-wash) 0%,
+    rgba(233, 227, 250, 0) 100%
+  );
+}
+
+/* Desktop atmospheric washes (1440px reference) */
+@media (min-width: 48rem) {
+  .atmosphericWash::before {
+    inset-block-start: -5.5rem;
+    inset-inline-start: -4%;
+    width: 72%;
+    height: 24rem;
+    background: radial-gradient(
+      ellipse 48% 50% at 44% 56%,
+      var(--color-apricot) 0%,
+      rgba(251, 226, 205, 0) 100%
+    );
+  }
+
+  .atmosphericWash::after {
+    inset-block-start: -6rem;
+    inset-inline-end: -4%;
+    width: 72%;
+    height: 26rem;
+    background: radial-gradient(
+      ellipse 48% 50% at 58% 54%,
+      var(--color-lilac-wash) 0%,
+      rgba(233, 227, 250, 0) 100%
+    );
+  }
+}
+
+/* Technology slider container-query responsive slot widths */
+.sliderViewportWrap {
+  container-type: inline-size;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
+.sliderTrack {
+  position: relative;
+  --slider-visible: 1;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+.sliderItem {
+  flex: 0 0 calc(100% / var(--slider-visible));
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-inline: 0.375rem;
+  box-sizing: border-box;
+}
+
+@container (min-width: 240px) {
+  .sliderTrack {
+    --slider-visible: 2;
+  }
+}
+
+@container (min-width: 460px) {
+  .sliderTrack {
+    --slider-visible: 3;
+  }
+}
+
+@container (min-width: 560px) {
+  .sliderTrack {
+    --slider-visible: 4;
+  }
+}
+
+@container (min-width: 880px) {
+  .sliderTrack {
+    --slider-visible: 6;
+  }
+}

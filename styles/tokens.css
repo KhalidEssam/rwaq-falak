@@ -1,0 +1,107 @@
+:root {
+  /* Approved Brand Palette */
+  --color-white: #ffffff;
+  --color-ink: #191824;
+  --color-body: #565463;
+  --color-quiet: #716b80;
+  --color-iris: #5943b2;
+  --color-outline: #888593;
+  --color-lilac: #e9e3fa;
+  --color-apricot: #fbe2cd;
+
+  /* Supporting Approved UI Neutrals (from brand reference SVGs) */
+  --color-border-subtle: #e4e3eb;
+  --color-surface-subtle: #f6f5f9;
+  --color-lilac-wash: #dbd2fc;
+  --color-orbit-soft: #d5cff1;
+  --color-ink-hover: #2b293b;
+  --color-iris-hover: #473496;
+
+  /* Semantic Aliases */
+  --surface-canvas: var(--color-white);
+  --surface-elevated: var(--color-white);
+  --surface-control: var(--color-surface-subtle);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-body);
+  --text-quiet: var(--color-quiet);
+  --text-inverse: var(--color-white);
+  --accent-primary: var(--color-iris);
+  --border-hairline: var(--color-border-subtle);
+  --border-control: var(--color-outline);
+
+  /* Typography */
+  --font-sans: var(--font-urbanist), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Future Arabic font architecture: --font-arabic: var(--font-alexandria), var(--font-sans); */
+
+  /* Fluid Type Scale (390px -> 1440px exact brand targets) */
+  --text-hero: clamp(2.375rem, 1.59rem + 4.76vw, 5.875rem);
+  --leading-hero-mobile: 1.1;
+  --leading-hero-desktop: 1.02;
+  --tracking-hero: -0.04em;
+
+  --text-hero-lead: clamp(1.125rem, 1.032rem + 0.381vw, 1.375rem);
+  --leading-hero-lead: 1.5;
+
+  --text-section-heading: clamp(2.125rem, 1.614rem + 2.095vw, 3.5rem);
+  --leading-section-heading: 1.08;
+  --tracking-section-heading: -0.03em;
+
+  --text-body: clamp(1.0625rem, 1.039rem + 0.095vw, 1.125rem);
+  --leading-body: 1.55;
+
+  --text-tech: clamp(1.25rem, 1.22rem + 0.381vw, 1.5625rem);
+  --text-eyebrow: 0.8125rem;
+  --tracking-eyebrow: 0.16em;
+
+  /* Font Weights (Urbanist Variable Axis) */
+  --weight-italic-display: 340;
+  --weight-body: 475;
+  --weight-nav: 520;
+  --weight-display: 585;
+  --weight-tech: 640;
+
+  /* Spatial System (4px base unit) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-28: 7rem;
+  --space-32: 8rem;
+
+  /* Layout Constraints */
+  --container-max: 75rem;
+  --header-max: 83rem;
+  --gutter-inline: clamp(1.25rem, 0.41rem + 3.43vw, 3.5rem);
+  --section-space: clamp(4.5rem, 3.16rem + 5.33vw, 8rem);
+  --header-height: 5.5rem;
+
+  /* Radii */
+  --radius-pill: 9999px;
+  --radius-lg: 1.5rem;
+
+  /* Motion */
+  --duration-fast: 160ms;
+  --duration-ui: 200ms;
+  --duration-slider: 280ms;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+
+  /* Focus Ring */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 3px;
+  --focus-ring-color: var(--color-iris);
+
+  /* Semantic Z-index Scale */
+  --z-base: 0;
+  --z-sticky: 200;
+  --z-backdrop: 300;
+  --z-menu: 400;
+  --z-skip: 500;
+}

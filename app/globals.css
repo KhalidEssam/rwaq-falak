@@ -1,0 +1,208 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-brand-white: var(--color-white);
+  --color-brand-ink: var(--color-ink);
+  --color-brand-body: var(--color-body);
+  --color-brand-quiet: var(--color-quiet);
+  --color-brand-iris: var(--color-iris);
+  --color-brand-outline: var(--color-outline);
+  --color-brand-lilac: var(--color-lilac);
+  --color-brand-apricot: var(--color-apricot);
+  --color-brand-border: var(--color-border-subtle);
+  --color-brand-surface: var(--color-surface-subtle);
+  --font-sans: var(--font-urbanist), system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-canvas);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--surface-canvas);
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: var(--weight-body);
+    line-height: var(--leading-body);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--text-primary);
+    font-weight: var(--weight-display);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-lilac);
+    color: var(--color-ink);
+  }
+
+  /* WCAG 2.2 AA 3px Iris focus ring on light surfaces */
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: fixed;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: var(--z-skip);
+  padding-inline: 1.25rem;
+  padding-block: 0.75rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-ink);
+  color: var(--color-white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: var(--focus-ring-width) solid var(--color-iris);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* White focus ring on Ink surfaces */
+.focus-on-ink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-white);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Brand editorial inline text links */
+.editorial-link {
+  color: var(--color-iris);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: color var(--duration-fast) var(--ease-out),
+    text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.editorial-link:hover {
+  color: var(--color-iris-hover);
+  text-decoration-thickness: 1.5px;
+}
+
+/* Hero lead paragraph */
+.hero-lead {
+  font-size: var(--text-hero-lead);
+  line-height: var(--leading-hero-lead);
+  font-weight: var(--weight-body);
+  color: var(--color-body);
+}
+
+/* Body copy */
+.body-copy {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-body);
+  color: var(--color-body);
+}
+
+/* Technology slider item label */
+.tech-name {
+  font-size: var(--text-tech);
+  font-weight: var(--weight-tech);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+/* Eyebrow label */
+.section-eyebrow {
+  font-size: var(--text-eyebrow);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-body);
+}
+
+/* Hero display headline */
+.hero-heading {
+  font-size: var(--text-hero);
+  line-height: var(--leading-hero-mobile);
+  letter-spacing: var(--tracking-hero);
+}
+
+@media (min-width: 64rem) {
+  .hero-heading {
+    line-height: var(--leading-hero-desktop);
+  }
+}
+
+/* Section heading */
+.section-heading {
+  font-size: var(--text-section-heading);
+  line-height: 1.14;
+  letter-spacing: var(--tracking-section-heading);
+  font-weight: var(--weight-display);
+  color: var(--color-ink);
+}
+
+@media (min-width: 64rem) {
+  .section-heading {
+    line-height: 1.07;
+  }
+}
+
+.display-italic {
+  font-style: italic;
+  font-weight: var(--weight-italic-display);
+  color: var(--color-quiet);
+  letter-spacing: -0.025em;
+}
+
+/* Scrollbar hiding for technology slider viewport */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
