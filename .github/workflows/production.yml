@@ -1,0 +1,78 @@
+name: Deploy Rwaq Falak
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rwaq-falak-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'KhalidEssam/rwaq-falak'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: https://rwaq.app
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_HIDE_BANNER: "true"
+      NEXT_PUBLIC_SITE_URL: https://rwaq.app
+      NEXT_PUBLIC_COMPANY_CONTACT_EMAIL: ${{ vars.NEXT_PUBLIC_COMPANY_CONTACT_EMAIL }}
+      EXPECT_CONTACT: ${{ vars.NEXT_PUBLIC_COMPANY_CONTACT_EMAIL != '' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22.23.2"
+          package-manager-cache: false
+
+      - name: Check source and build the production Workers
+        run: |
+          npm ci
+          npm run lint
+          npm run typecheck
+          node --test redirect/index.test.mjs
+          npm run build:worker
+          npm run check:worker
+          ./node_modules/.bin/wrangler deploy --dry-run --config redirect/wrangler.jsonc
+
+      - name: Test the built site on the local Workers runtime
+        run: |
+          ./node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8796 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 2 --max-time 10 http://127.0.0.1:8796/ -o /dev/null
+          npm run test:worker
+
+      - name: Check this revision is still main
+        run: |
+          head=$(git ls-remote --exit-code https://github.com/KhalidEssam/rwaq-falak.git refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::This revision has been superseded. Deploy the current main branch."
+            exit 1
+          fi
+
+      - name: Deploy site and canonical redirect
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing production account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing production deployment secret}"
+          ./node_modules/.bin/wrangler deploy --config wrangler.jsonc --message "GitHub main $GITHUB_SHA"
+          ./node_modules/.bin/wrangler deploy --config redirect/wrangler.jsonc --message "GitHub main $GITHUB_SHA"
+
+      - name: Verify both public hosts on desktop and mobile
+        env:
+          TEST_PRODUCTION: "1"
+        run: npm run test:worker -- --timeout=120000 --retries=1
