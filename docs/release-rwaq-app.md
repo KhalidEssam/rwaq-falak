@@ -1,6 +1,8 @@
 # Rwaq Falak · Release review for rwaq.app
 
-18 December 2026 · **Hold public cutover.** The owner selected Cloudflare Workers with OpenNext, confirmed `rwaq.app` and supplied `info@rwaq.app`. Local testing and public availability are distinct.
+18 December 2026 · **Live on Cloudflare Workers.** See the [Phase 04 production report](handoffs/phase-04-production.md) for current routes, checks and recovery. Contact stays hidden until receipt at `info@rwaq.app` is verified.
+
+## Pre-launch review history
 
 **Phase 03 completed locally.** See the [Worker verification report](handoffs/phase-03-workers.md) for the release candidate, measurements, screenshots and reproduction steps. The three-page profile is ready for deployment review. Enable Contact only after the inbox operator confirms receipt of a message from outside the domain.
 
@@ -24,7 +26,7 @@ Codex tested a separate Ubuntu copy with Node 22.23.2, a clean npm install, Open
 - With both public build values set, the local Worker returned 200 for all four intended pages. Their canonical and Open Graph URLs matched the domain, the referenced local assets loaded, and the Contact link matched the owner-provided address. The sitemap contained precisely four entries. Robots and the standalone logo returned 200. Privacy, Terms and an unknown path returned 404.
 - Phase 03 subsequently integrated the adapter, local fonts and social metadata into the shared application. The earlier rehearsal numbers above are historical. Neither run created a production Worker.
 
-## Public infrastructure
+## Public infrastructure before cutover
 
 - Public DNS shows Cloudflare nameservers and addresses for the apex and www. Both HTTPS requests returned **525**. [Cloudflare explains the origin TLS negotiation failure](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-525/). The origin target and exact failure are unknown. Inspect existing zone records, Worker routes, redirects and host ownership before changing anything. Preserve current settings and avoid weakening SSL.
 - Two public checks, including a direct query to a Cloudflare nameserver, returned no MX answer for `rwaq.app`. The mailbox was supplied by the owner. Inbound delivery is unverified. Check the intended mail provider and provision the provider's required records. [Cloudflare Email Routing](https://developers.cloudflare.com/email-routing/get-started/enable-email-routing/) is an option if forwarding is desired. Verify the destination independently and confirm receipt from outside the domain. No message was sent.
@@ -41,6 +43,8 @@ Codex tested a separate Ubuntu copy with Node 22.23.2, a clean npm install, Open
 Set these public values at build time. Rebuild when either changes. The company inbox must not redirect booking enquiries away from product support. Keep draft policies unavailable until their content is reviewed.
 
 ## Launch sequence
+
+The original first-launch plan follows. Phase 04 took advantage of existing proxied records and used narrowly scoped Worker routes in place of the proposed custom domain. For future deployments follow the [production report](handoffs/phase-04-production.md).
 
 1. Review the local `phase-03` tag and confirm the target account and availability of the Worker name `rwaq-falak`. Choose the three-page profile unless inbound mail has been verified. Rebuild the chosen profile from the release revision and repeat its Worker checks before publication.
 2. After publication approval, deploy the reviewed Worker version to a test endpoint first. Keep the test endpoint excluded from indexing. Check routing, asset MIME types, navigation, screenshots and 404 behavior. Record the version ID.
