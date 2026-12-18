@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 60_000,
   reporter: "list",
   use: {
-    baseURL: "http://127.0.0.1:8796",
+    baseURL: process.env.TEST_PRODUCTION === "1" ? "https://rwaq.app" : "http://127.0.0.1:8796",
     channel: "chrome",
     trace: "retain-on-failure",
     reducedMotion: "reduce",

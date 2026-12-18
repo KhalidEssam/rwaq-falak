@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rwaq-falak",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "https://rwaq.app/*", "zone_name": "rwaq.app" }],
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],

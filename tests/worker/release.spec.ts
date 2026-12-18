@@ -7,6 +7,18 @@ const withContact = process.env.EXPECT_CONTACT === "1";
 const routes = ["/", "/products", "/company", ...(withContact ? ["/contact"] : [])];
 const imagePath = "/brand/rwaq-falak-social.png";
 
+if (process.env.TEST_PRODUCTION === "1") {
+  test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
+    for (const path of ["/", "/products?from=www&name=a%2Fb", imagePath, "/missing-test"]) {
+      const result = await request.get("https://www.rwaq.app" + path, { maxRedirects: 0 });
+      expect(result.status(), path).toBe(308);
+      expect(result.headers().location).toBe(domain + path);
+      const destination = await request.get(domain + path, { maxRedirects: 0 });
+      expect(destination.status(), path).toBe(path === "/missing-test" ? 404 : 200);
+    }
+  });
+}
+
 test("Worker serves the production routes, social assets and discovery files", async ({
   page, request, baseURL,
 }) => {
