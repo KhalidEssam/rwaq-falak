@@ -57,6 +57,8 @@ Keep the two lines in one semantic heading. Use slightly tight English headline 
 
 ## Components and art direction
 
+The [social sharing image](rwaq-falak-social.png) uses the approved horizontal logo, headline and domain at 1200 × 630. Preserve the wide composition and keep the [vector source](rwaq-falak-social.svg) for future edits. The [local Latin fonts](urbanist/) are the variable regular and italic faces from the Next.js Urbanist build, supplied with the [Urbanist license](urbanist/OFL.txt).
+
 - **Grid.** Center sections within 1200 px. Use a 4 px spacing unit and generous outer margins. Alternate centered statements with left-aligned detail. Keep reading columns below 70 characters. Avoid grids of decorative cards.
 - **Navigation.** Use the outlined white capsule for the three main links. Mark the current destination with weight and an underline. Move links and the contact action into a menu before they collide. Escape closes the menu and returns focus. Maintain a 44 px minimum target.
 - **Actions.** One filled ink action per group. Secondary actions use a 1 px outline. Round the ends fully. Show external destinations with a diagonal arrow. Use Iris and an underline for text links. Use a 3 px Iris focus ring offset by 3 px on light surfaces and a white ring on Ink.
