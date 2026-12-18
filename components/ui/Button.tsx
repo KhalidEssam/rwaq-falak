@@ -50,11 +50,14 @@ export function Button({
     <>
       <span>{children}</span>
       {external && (
-        <ArrowUpRight
-          aria-hidden="true"
-          strokeWidth={1.9}
-          className="h-[18px] w-[18px] shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        />
+        <>
+          <span className="sr-only"> (opens in a new tab)</span>
+          <ArrowUpRight
+            aria-hidden="true"
+            strokeWidth={1.9}
+            className="h-[18px] w-[18px] shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          />
+        </>
       )}
     </>
   );

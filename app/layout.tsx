@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { companyCopy } from "@/content/company";
-import { siteConfig } from "@/content/site-config";
+import { isIndexable, siteConfig } from "@/content/site-config";
 import "./globals.css";
 
 const urbanist = Urbanist({
@@ -24,9 +24,6 @@ export const metadata: Metadata = {
   ...(siteConfig.productionUrl
     ? {
         metadataBase: new URL(siteConfig.productionUrl),
-        alternates: {
-          canonical: "/",
-        },
       }
     : {}),
   title: {
@@ -41,14 +38,13 @@ export const metadata: Metadata = {
     siteName: siteConfig.companyName,
     title: companyCopy.metadata.title,
     description: companyCopy.metadata.description,
-    ...(siteConfig.productionUrl ? { url: siteConfig.productionUrl } : {}),
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: companyCopy.metadata.title,
     description: companyCopy.metadata.description,
   },
-  robots: siteConfig.productionUrl
+  robots: isIndexable
     ? { index: true, follow: true }
     : { index: false, follow: false },
 };
@@ -69,7 +65,7 @@ export default function RootLayout({
           Skip to main content
         </a>
         <Header />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
         <Footer />

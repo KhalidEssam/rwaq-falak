@@ -6,6 +6,7 @@ interface SectionHeadingProps {
   secondary?: string;
   description?: string;
   align?: "left" | "center";
+  level?: 2 | 3;
   headingId?: string;
   className?: string;
 }
@@ -16,10 +17,12 @@ export function SectionHeading({
   secondary,
   description,
   align = "left",
+  level = 2,
   headingId,
   className,
 }: SectionHeadingProps) {
   const isCentered = align === "center";
+  const HeadingTag = level === 3 ? "h3" : "h2";
 
   return (
     <div
@@ -30,12 +33,12 @@ export function SectionHeading({
       )}
     >
       {eyebrow && <p className="section-eyebrow mb-4">{eyebrow}</p>}
-      <h2 id={headingId} className="section-heading">
+      <HeadingTag id={headingId} className="section-heading">
         <span className="block">{primary}</span>
         {secondary && (
           <span className="block display-italic mt-0.5">{secondary}</span>
         )}
-      </h2>
+      </HeadingTag>
       {description && (
         <p
           className={cn(

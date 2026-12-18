@@ -1,3 +1,14 @@
+import { parseContactEmail, parseSiteUrl } from "@/lib/config-validation";
+import { privacyPolicy, termsOfUse } from "./legal";
+
+export interface RouteAvailability {
+  products: boolean;
+  company: boolean;
+  contact: boolean;
+  privacy: boolean;
+  terms: boolean;
+}
+
 export interface SiteConfig {
   companyName: string;
   productName: string;
@@ -11,44 +22,42 @@ export interface SiteConfig {
   productionUrl: string | null;
   productUrl: string;
   productSupportUrl: string;
+  productPrivacyUrl: string;
+  productTermsUrl: string;
   /**
    * Monitored company email address is not yet confirmed.
-   * Keeping this null omits business contact invitations until verified.
+   * Set NEXT_PUBLIC_COMPANY_CONTACT_EMAIL when a verified inbox is ready.
+   * Keeping this null omits /contact and all corporate contact actions.
    */
   companyContactEmail: string | null;
-  /**
-   * Route availability flags for Phase 02 expansion by Opus 5.6.
-   * Flip each flag to true as its route is implemented and reviewed.
-   */
-  routes: {
-    productsPageReady: boolean;
-    companyPageReady: boolean;
-    contactPageReady: boolean;
-    privacyPageReady: boolean;
-    termsPageReady: boolean;
-  };
 }
 
-const configuredProductionUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim() || null;
+const productionUrl = parseSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+const companyContactEmail = parseContactEmail(
+  process.env.NEXT_PUBLIC_COMPANY_CONTACT_EMAIL
+);
 
 export const siteConfig: SiteConfig = {
   companyName: "Rwaq Falak",
   productName: "Rwaq Meet",
   locale: "en",
   dir: "ltr",
-  productionUrl: configuredProductionUrl,
+  productionUrl,
   productUrl: "https://rwaq-meet.com/",
   productSupportUrl: "https://rwaq-meet.com/support",
-  companyContactEmail: null,
-  routes: {
-    productsPageReady: false,
-    companyPageReady: false,
-    contactPageReady: false,
-    privacyPageReady: false,
-    termsPageReady: false,
-  },
+  productPrivacyUrl: "https://rwaq-meet.com/privacy",
+  productTermsUrl: "https://rwaq-meet.com/terms",
+  companyContactEmail,
 };
 
-export const isCompanyContactAvailable = Boolean(
-  siteConfig.companyContactEmail || siteConfig.routes.contactPageReady
-);
+export const isCompanyContactAvailable = siteConfig.companyContactEmail !== null;
+
+export const isIndexable = siteConfig.productionUrl !== null;
+
+export const routeAvailability: RouteAvailability = {
+  products: true,
+  company: true,
+  contact: isCompanyContactAvailable,
+  privacy: privacyPolicy !== null,
+  terms: termsOfUse !== null,
+};

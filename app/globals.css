@@ -26,6 +26,7 @@
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-height) + 1rem);
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -159,6 +160,13 @@
   .hero-heading {
     line-height: var(--leading-hero-desktop);
   }
+}
+
+/* Inner page hero display headline */
+.page-hero-heading {
+  font-size: var(--text-page-hero);
+  line-height: 1.04;
+  letter-spacing: var(--tracking-hero);
 }
 
 /* Section heading */

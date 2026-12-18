@@ -1,4 +1,4 @@
-import { isCompanyContactAvailable, siteConfig } from "./site-config";
+import { routeAvailability, siteConfig } from "./site-config";
 
 export interface NavItem {
   id: string;
@@ -18,29 +18,27 @@ export const primaryNavItems: NavItem[] = [
   {
     id: "products",
     label: "Products",
-    href: siteConfig.routes.productsPageReady ? "/products" : "/#products",
-    available: true,
+    href: "/products",
+    available: routeAvailability.products,
   },
   {
     id: "company",
     label: "Company",
-    href: siteConfig.routes.companyPageReady ? "/company" : "/#company",
-    available: true,
+    href: "/company",
+    available: routeAvailability.company,
   },
 ];
 
-export const headerContactAction: NavItem | null = isCompanyContactAvailable
+export const headerContactAction: NavItem | null = routeAvailability.contact
   ? {
       id: "contact",
       label: "Get in touch",
-      href: siteConfig.routes.contactPageReady
-        ? "/contact"
-        : `mailto:${siteConfig.companyContactEmail}`,
+      href: "/contact",
       available: true,
     }
   : null;
 
-export const footerCompanyLinks: NavItem[] = [
+export const footerSiteLinks: NavItem[] = [
   {
     id: "home",
     label: "Home",
@@ -50,14 +48,14 @@ export const footerCompanyLinks: NavItem[] = [
   {
     id: "products",
     label: "Products",
-    href: siteConfig.routes.productsPageReady ? "/products" : "/#products",
-    available: true,
+    href: "/products",
+    available: routeAvailability.products,
   },
   {
     id: "company",
     label: "Company",
-    href: siteConfig.routes.companyPageReady ? "/company" : "/#company",
-    available: true,
+    href: "/company",
+    available: routeAvailability.company,
   },
   {
     id: "cloud-partners",
@@ -69,23 +67,11 @@ export const footerCompanyLinks: NavItem[] = [
     id: "contact",
     label: "Contact",
     href: "/contact",
-    available: siteConfig.routes.contactPageReady,
-  },
-  {
-    id: "privacy",
-    label: "Privacy Policy",
-    href: "/privacy",
-    available: siteConfig.routes.privacyPageReady,
-  },
-  {
-    id: "terms",
-    label: "Terms of Use",
-    href: "/terms",
-    available: siteConfig.routes.termsPageReady,
+    available: routeAvailability.contact,
   },
 ];
 
-export const footerPlatformLinks: NavItem[] = [
+export const footerProductLinks: NavItem[] = [
   {
     id: "rwaq-meet",
     label: "Visit Rwaq Meet",
@@ -99,6 +85,21 @@ export const footerPlatformLinks: NavItem[] = [
     href: siteConfig.productSupportUrl,
     external: true,
     available: true,
+  },
+];
+
+export const footerLegalLinks: NavItem[] = [
+  {
+    id: "privacy",
+    label: "Privacy Policy",
+    href: "/privacy",
+    available: routeAvailability.privacy,
+  },
+  {
+    id: "terms",
+    label: "Terms of Use",
+    href: "/terms",
+    available: routeAvailability.terms,
   },
 ];
 

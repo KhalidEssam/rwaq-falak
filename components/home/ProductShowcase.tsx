@@ -1,20 +1,13 @@
-import Image from "next/image";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import {
+  ProductMedia,
+  type ProductMediaAsset,
+} from "@/components/products/ProductMedia";
 import { companyCopy } from "@/content/company";
 
-export interface ProductShowcaseMedia {
-  desktopSrc: string;
-  desktopAlt: string;
-  desktopWidth: number;
-  desktopHeight: number;
-  mobileSrc?: string;
-  mobileAlt?: string;
-  mobileWidth?: number;
-  mobileHeight?: number;
-  caption?: string;
-}
+export type ProductShowcaseMedia = ProductMediaAsset;
 
 interface ProductShowcaseProps {
   /**
@@ -94,38 +87,7 @@ export function ProductShowcase({ media }: ProductShowcaseProps) {
           </div>
         </div>
 
-        {/* Optional approved product media stage (omitted entirely until approved captures exist) */}
-        {media && (
-          <figure className="mt-14 md:mt-20">
-            <div className="relative overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] bg-[var(--color-surface-subtle)]">
-              <Image
-                src={media.desktopSrc}
-                alt={media.desktopAlt}
-                width={media.desktopWidth}
-                height={media.desktopHeight}
-                sizes="(min-width: 1280px) 1200px, (min-width: 768px) 92vw, 100vw"
-                className="block w-full h-auto"
-              />
-              {media.mobileSrc && media.mobileWidth && media.mobileHeight && (
-                <div className="hidden md:block absolute end-6 bottom-6 w-[220px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-white)] shadow-[0_20px_50px_rgba(25,24,36,0.14)]">
-                  <Image
-                    src={media.mobileSrc}
-                    alt={media.mobileAlt ?? ""}
-                    width={media.mobileWidth}
-                    height={media.mobileHeight}
-                    sizes="220px"
-                    className="block w-full h-auto"
-                  />
-                </div>
-              )}
-            </div>
-            {media.caption && (
-              <figcaption className="mt-4 text-[0.9375rem] text-[var(--color-quiet)]">
-                {media.caption}
-              </figcaption>
-            )}
-          </figure>
-        )}
+        <ProductMedia media={media} />
       </Container>
     </section>
   );

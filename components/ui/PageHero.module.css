@@ -1,0 +1,30 @@
+.pageHero {
+  position: relative;
+  overflow-x: clip;
+  isolation: isolate;
+  background-color: var(--color-white);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.pageHero::before {
+  content: "";
+  position: absolute;
+  inset-block-end: -3rem;
+  inset-inline-end: -8%;
+  width: 58%;
+  height: 18rem;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+      ellipse 56% 52% at 68% 62%,
+      var(--color-lilac) 0%,
+      rgba(233, 227, 250, 0) 72%
+    ),
+    radial-gradient(
+      ellipse 52% 48% at 38% 68%,
+      var(--color-apricot) 0%,
+      rgba(251, 226, 205, 0) 72%
+    );
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 35%, #000 72%, transparent 100%);
+}

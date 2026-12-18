@@ -1,7 +1,6 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TextLink } from "@/components/ui/TextLink";
 import { companyCopy } from "@/content/company";
 
 export function OperatingModel() {
@@ -24,17 +23,9 @@ export function OperatingModel() {
 
           {operatingModel.companyCta.available && (
             <div className="mt-7">
-              <Link
-                href={operatingModel.companyCta.href}
-                className="editorial-link group inline-flex items-center gap-1.5 text-[1rem] font-medium"
-              >
-                <span>{operatingModel.companyCta.label}</span>
-                <ArrowRight
-                  aria-hidden="true"
-                  strokeWidth={1.9}
-                  className="h-4 w-4 shrink-0 transition-transform duration-[var(--duration-fast)] ease-[var(--ease-out)] group-hover:translate-x-0.5"
-                />
-              </Link>
+              <TextLink href={operatingModel.companyCta.href}>
+                {operatingModel.companyCta.label}
+              </TextLink>
             </div>
           )}
         </div>

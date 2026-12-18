@@ -5,14 +5,21 @@ import { TechnologySlider } from "@/components/home/TechnologySlider";
 import { companyCopy } from "@/content/company";
 import styles from "./Hero.module.css";
 
+const NO_JS_SLIDER_CSS =
+  "[data-slider-control]{display:none!important}[data-slider-track]{flex-wrap:wrap;justify-content:center;overflow:visible;row-gap:.5rem}[data-slider-track]>li{flex:0 0 auto;padding-inline:1rem}";
+
 export function Hero() {
   const { hero } = companyCopy;
 
   return (
     <section aria-labelledby="hero-heading" className={styles.heroBand}>
+      <noscript>
+        <style dangerouslySetInnerHTML={{ __html: NO_JS_SLIDER_CSS }} />
+      </noscript>
+
       {/* Main white hero block */}
       <Container>
-        <div className="flex flex-col items-center text-center pt-14 pb-16 sm:pt-16 sm:pb-20 md:pt-[76px] md:pb-[92px]">
+        <div className="flex flex-col items-center text-center pt-14 pb-10 sm:pt-16 sm:pb-12 md:pt-[76px] md:pb-10">
           <h1 id="hero-heading" className="hero-heading max-w-[16ch] sm:max-w-none">
             <span className="block font-[var(--weight-display)] text-[var(--color-ink)]">
               {hero.headingPrimary}
@@ -22,7 +29,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="hero-lead mt-6 md:mt-7 max-w-[38.75rem]">
+          <p className="hero-lead mt-6 md:mt-7 max-w-[20rem] sm:max-w-[38.75rem]">
             {hero.description}
           </p>
 
@@ -31,14 +38,14 @@ export function Hero() {
               href={hero.primaryCta.href}
               variant="primary"
               external
-              className="w-full max-w-[232px] sm:w-auto sm:max-w-none"
+              className="w-full max-w-[200px] sm:w-auto sm:max-w-none"
             >
               {hero.primaryCta.label}
             </Button>
             <Button
               href={hero.secondaryCta.href}
               variant="secondary"
-              className="w-full max-w-[232px] sm:w-auto sm:max-w-none"
+              className="w-full max-w-[200px] sm:w-auto sm:max-w-none"
             >
               {hero.secondaryCta.label}
             </Button>
@@ -51,7 +58,9 @@ export function Hero() {
         <div className="pt-4 pb-6 md:pt-6 md:pb-8">
           <TechnologySlider />
         </div>
-        <OrbitalArtwork variant="hero" />
+        <div className={styles.heroOrbitFade}>
+          <OrbitalArtwork variant="hero" />
+        </div>
       </div>
     </section>
   );

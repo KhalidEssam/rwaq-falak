@@ -5,7 +5,7 @@
 }
 
 /* Diffused Apricot & Lilac washes localized behind the tech stack row,
-   matching docs/brand/home-desktop.svg and docs/brand/home-mobile.svg */
+   fading smoothly toward white at the lower edge */
 .atmosphericWash {
   position: relative;
   isolation: isolate;
@@ -17,6 +17,8 @@
   position: absolute;
   pointer-events: none;
   z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
 }
 
 /* Mobile atmospheric washes (390px reference) */
@@ -71,6 +73,11 @@
   }
 }
 
+.heroOrbitFade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
 /* Technology slider container-query responsive slot widths */
 .sliderViewportWrap {
   container-type: inline-size;
@@ -98,17 +105,25 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding-inline: 0.375rem;
+  padding-inline: 0.25rem;
   box-sizing: border-box;
 }
 
-@container (min-width: 240px) {
+.sliderItem :global(.tech-name) {
+  font-size: clamp(
+    1.125rem,
+    calc(100cqi / var(--slider-visible) * 0.155),
+    var(--text-tech)
+  );
+}
+
+@container (min-width: 224px) {
   .sliderTrack {
     --slider-visible: 2;
   }
 }
 
-@container (min-width: 460px) {
+@container (min-width: 432px) {
   .sliderTrack {
     --slider-visible: 3;
   }
@@ -117,6 +132,12 @@
 @container (min-width: 560px) {
   .sliderTrack {
     --slider-visible: 4;
+  }
+}
+
+@container (min-width: 720px) {
+  .sliderTrack {
+    --slider-visible: 5;
   }
 }
 

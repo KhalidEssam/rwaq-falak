@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 interface OrbitalArtworkProps {
-  variant: "hero" | "cloud-partners";
+  variant: "hero" | "cloud-partners" | "page";
   className?: string;
 }
 
@@ -22,7 +22,10 @@ export function OrbitalArtwork({ variant, className }: OrbitalArtworkProps) {
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
         focusable="false"
-        className={cn("block w-full max-w-[476px] h-auto select-none pointer-events-none", className)}
+        className={cn(
+          "block w-full max-w-[476px] h-auto select-none pointer-events-none",
+          className
+        )}
       >
         <path
           d="M2 94Q182 2 474 58"
@@ -35,6 +38,34 @@ export function OrbitalArtwork({ variant, className }: OrbitalArtworkProps) {
           strokeWidth="1.2"
         />
         <circle cx="296" cy="39" r="6" fill="var(--color-iris)" />
+      </svg>
+    );
+  }
+
+  if (variant === "page") {
+    return (
+      <svg
+        viewBox="0 0 360 120"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        focusable="false"
+        className={cn(
+          "block w-full max-w-[360px] h-auto select-none pointer-events-none",
+          className
+        )}
+      >
+        <path
+          d="M12 104Q170 8 348 52"
+          stroke="var(--color-orbit-soft)"
+          strokeWidth="1.15"
+        />
+        <path
+          d="M12 118Q170 22 348 66"
+          stroke="var(--color-orbit-soft)"
+          strokeWidth="1.15"
+        />
+        <circle cx="238" cy="36" r="5.5" fill="var(--color-iris)" />
       </svg>
     );
   }

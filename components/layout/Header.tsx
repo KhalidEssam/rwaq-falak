@@ -19,11 +19,13 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreFocusRef = useRef(true);
   const mobileMenuId = useId();
 
   const navItems = getAvailableLinks(primaryNavItems);
 
-  const closeMenu = useCallback(() => {
+  const closeMenu = useCallback((restoreFocus = true) => {
+    restoreFocusRef.current = restoreFocus;
     setMobileMenuOpen(false);
   }, []);
 
@@ -37,18 +39,23 @@ export function Header() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Close mobile menu on route change without forcing focus back to the trigger
+  useEffect(() => {
+    closeMenu(false);
+  }, [pathname, closeMenu]);
+
   // Close mobile menu if viewport expands past md breakpoint
   useEffect(() => {
     const mediaQuery = window.matchMedia("(min-width: 48rem)");
     const handleChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
-        setMobileMenuOpen(false);
+        closeMenu(false);
       }
     };
 
     mediaQuery.addEventListener("change", handleChange);
     return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
+  }, [closeMenu]);
 
   return (
     <header
@@ -95,7 +102,7 @@ export function Header() {
                       href={item.href}
                       aria-current={isCurrent ? "page" : undefined}
                       className={cn(
-                        "inline-flex h-[36px] min-w-[44px] items-center justify-center rounded-full px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+                        "inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
                         isCurrent
                           ? "font-semibold text-[var(--color-ink)]"
                           : "font-[var(--weight-nav)] text-[var(--color-body)] hover:text-[var(--color-ink)]"
@@ -136,7 +143,13 @@ export function Header() {
               aria-expanded={mobileMenuOpen}
               aria-controls={mobileMenuId}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-              onClick={() => setMobileMenuOpen((open) => !open)}
+              onClick={() => {
+                if (mobileMenuOpen) {
+                  closeMenu(true);
+                } else {
+                  setMobileMenuOpen(true);
+                }
+              }}
               className={cn(
                 "inline-flex md:hidden h-[44px] w-[44px] items-center justify-center rounded-full",
                 "bg-[var(--color-surface-subtle)] text-[var(--color-ink)]",
@@ -181,6 +194,7 @@ export function Header() {
         contactAction={headerContactAction}
         currentPath={pathname}
         triggerRef={triggerRef}
+        restoreFocusRef={restoreFocusRef}
       />
     </header>
   );
