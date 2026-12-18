@@ -1,0 +1,141 @@
+import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+
+const domain = "https://rwaq.app";
+const withContact = process.env.EXPECT_CONTACT === "1";
+const routes = ["/", "/products", "/company", ...(withContact ? ["/contact"] : [])];
+const imagePath = "/brand/rwaq-falak-social.png";
+
+test("Worker serves the production routes, social assets and discovery files", async ({
+  page, request, baseURL,
+}) => {
+  const assets = new Set<string>(["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"]);
+  const fragments = new Map<string, Set<string>>();
+  const links = new Set<string>();
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("response", response => {
+    if (response.status() >= 400) errors.push(response.url());
+  });
+
+  for (const route of routes) {
+    const response = await page.goto(route, { waitUntil: "networkidle" });
+    expect(response?.status(), route).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const head = page.locator("head");
+    const meta = (name: string) => head.locator(`meta[property="${name}"],meta[name="${name}"]`);
+    const expected = new URL(route, domain).href;
+    expect(new URL(await head.locator('link[rel="canonical"]').getAttribute("href") || "").href).toBe(expected);
+    expect(new URL(await meta("og:url").getAttribute("content") || "").href).toBe(expected);
+    await expect(meta("robots")).toHaveAttribute("content", "index, follow");
+    await expect(meta("twitter:card")).toHaveAttribute("content", "summary_large_image");
+    for (const provider of ["og", "twitter"]) {
+      await expect(meta(provider + ":image")).toHaveAttribute("content", domain + imagePath);
+      await expect(meta(provider + ":image:alt")).toHaveAttribute("content", /Rwaq Falak/);
+    }
+    await expect(meta("og:image:width")).toHaveAttribute("content", "1200");
+    await expect(meta("og:image:height")).toHaveAttribute("content", "630");
+    expect(await page.locator('a[href="/contact"]').count() > 0).toBe(withContact);
+
+    const details = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return {
+        ids: Array.from(document.querySelectorAll("[id]"), el => el.id),
+        links: Array.from(document.links, el => el.href),
+        assets: performance.getEntriesByType("resource").map(entry => entry.name),
+      };
+    });
+    fragments.set(route, new Set(details.ids));
+    for (const href of details.links) links.add(href);
+    for (const url of details.assets) {
+      if (url.startsWith("data:")) continue;
+      const asset = new URL(url);
+      expect(asset.origin, url).toBe(baseURL);
+      if (asset.pathname.startsWith("/_next/static/") || asset.pathname.startsWith("/brand/")) {
+        assets.add(asset.pathname);
+      }
+    }
+    if (process.env.CAPTURE_WORKER === "1") {
+      await page.screenshot({
+        path: `docs/handoffs/screenshots/phase-03/${route.slice(1) || "home"}-${test.info().project.name}.png`,
+        fullPage: true,
+        animations: "disabled",
+      });
+    }
+  }
+  expect(errors).toEqual([]);
+  for (const href of links) {
+    const url = new URL(href);
+    if (url.origin !== baseURL) {
+      expect(url.origin === "https://rwaq-meet.com" || (withContact && href === "mailto:info@rwaq.app"), href).toBe(true);
+      continue;
+    }
+    expect(routes).toContain(url.pathname);
+    if (url.hash) expect(fragments.get(url.pathname)?.has(url.hash.slice(1)), href).toBe(true);
+  }
+  expect([...assets].filter(path => path.endsWith(".woff2")).length).toBeGreaterThanOrEqual(2);
+  for (const path of assets) {
+    const asset = await request.get(path);
+    expect(asset.status(), path).toBe(200);
+    expect(asset.headers()["content-type"], path).not.toContain("text/html");
+  }
+  const image = await request.get(imagePath);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+  expect((await image.body()).equals(readFileSync("docs/brand/rwaq-falak-social.png"))).toBe(true);
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain("Allow: /");
+  expect(await robots.text()).toContain(`Sitemap: ${domain}/sitemap.xml`);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  expect(Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]).sort())
+    .toEqual(routes.map(route => domain + route).sort());
+  for (const path of ["/privacy", "/terms", "/missing-test", ...(!withContact ? ["/contact"] : [])]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test("keyboard focus, slider wrap, deep links and browser history", async ({ page, isMobile }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  if (isMobile) {
+    const open = page.getByRole("button", { name: "Open menu" });
+    await open.press("Enter");
+    const nav = page.getByRole("navigation", { name: "Primary" });
+    await expect(nav.getByRole("link", { name: "Home" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByRole("button", { name: "Close menu" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(nav.getByRole("link").last()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(open).toBeFocused();
+  }
+  const track = page.locator("[data-slider-track]");
+  await page.getByRole("button", { name: "Previous tools" }).press("Enter");
+  await expect.poll(() => track.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(2);
+  await expect(page.locator('[aria-live="polite"]')).toContainText("through Sentry");
+  await page.getByRole("button", { name: "Next tools" }).press("Enter");
+  await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0);
+  await page.goto("/products#how-it-works");
+  await expect(page.locator("#how-it-works")).toBeInViewport();
+  await page.locator('main a[href="/#cloud-partners"]').first().click();
+  await expect(page.locator("#cloud-partners")).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/products#how-it-works$/);
+  await page.goForward();
+  await expect(page).toHaveURL(/\/#cloud-partners$/);
+});
+
+if (withContact) {
+  test("Contact is accessible and copies the correct address", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/contact", { waitUntil: "networkidle" });
+    await expect(page.locator('a[href="mailto:info@rwaq.app"]')).toBeVisible();
+    const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect(audit.violations).toEqual([]);
+    await page.getByRole("button", { name: "Copy email address" }).click();
+    await expect(page.locator('[aria-live="polite"]')).toHaveText("Email address copied.");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("info@rwaq.app");
+  });
+}

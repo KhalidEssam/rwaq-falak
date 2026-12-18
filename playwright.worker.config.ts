@@ -1,0 +1,19 @@
+import { defineConfig } from "@playwright/test";
+
+// The Worker runs in Linux. Chrome may run on the Windows side of WSL.
+export default defineConfig({
+  testDir: "./tests/worker",
+  workers: 1,
+  timeout: 60_000,
+  reporter: "list",
+  use: {
+    baseURL: "http://127.0.0.1:8796",
+    channel: "chrome",
+    trace: "retain-on-failure",
+    reducedMotion: "reduce",
+  },
+  projects: [
+    { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
+    { name: "mobile", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
+  ],
+});
