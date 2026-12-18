@@ -1,6 +1,6 @@
 # Rwaq Falak · Release review for rwaq.app
 
-18 December 2026 · **Live on Cloudflare Workers.** See the [Phase 04 production report](handoffs/phase-04-production.md) for current routes, checks and recovery. Contact stays hidden until receipt at `info@rwaq.app` is verified.
+18 December 2026 · **Live on Cloudflare Workers.** See [production operations](production.md) for the GitHub Actions workflow, Contact settings and recovery. The [Phase 04 report](handoffs/phase-04-production.md) records the original launch.
 
 ## Pre-launch review history
 
