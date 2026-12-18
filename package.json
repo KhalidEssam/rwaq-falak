@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test --project=unit --project=desktop --project=mobile --project=mobile-classic-scrollbar",
+    "test:e2e:configured": "playwright test --config=playwright.configured.config.ts",
+    "screenshots": "playwright test --project=screenshots"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
@@ -16,7 +19,9 @@
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/eslintrc": "^3.3.1",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "^4.1.7",
     "@types/node": "^22.15.18",
     "@types/react": "^19.1.4",

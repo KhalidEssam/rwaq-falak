@@ -5,6 +5,7 @@
 
 # Next.js
 /.next/
+/.next-configured/
 /out/
 
 # Production
