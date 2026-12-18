@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Urbanist } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
@@ -7,9 +7,19 @@ import { companyCopy } from "@/content/company";
 import { isIndexable, siteConfig } from "@/content/site-config";
 import "./globals.css";
 
-const urbanist = Urbanist({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+const urbanist = localFont({
+  src: [
+    {
+      path: "../public/brand/urbanist/urbanist-latin.woff2",
+      weight: "100 900",
+      style: "normal",
+    },
+    {
+      path: "../public/brand/urbanist/urbanist-latin-italic.woff2",
+      weight: "100 900",
+      style: "italic",
+    },
+  ],
   display: "swap",
   variable: "--font-urbanist",
 });
@@ -32,18 +42,6 @@ export const metadata: Metadata = {
   },
   description: companyCopy.metadata.description,
   applicationName: siteConfig.companyName,
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: siteConfig.companyName,
-    title: companyCopy.metadata.title,
-    description: companyCopy.metadata.description,
-  },
-  twitter: {
-    card: "summary",
-    title: companyCopy.metadata.title,
-    description: companyCopy.metadata.description,
-  },
   robots: isIndexable
     ? { index: true, follow: true }
     : { index: false, follow: false },

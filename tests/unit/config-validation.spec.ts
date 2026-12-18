@@ -25,6 +25,11 @@ test.describe("config validation", () => {
     expect(parseSiteUrl("https://rwaq-meet.com")).toBeNull();
     expect(parseSiteUrl("https://www.rwaq-meet.com")).toBeNull();
     expect(parseSiteUrl("https://rwaq-falak.vercel.app")).toBeNull();
+    expect(parseSiteUrl("https://rwaq-falak.preview.workers.dev")).toBeNull();
+    expect(parseSiteUrl("https://preview.rwaq-falak.pages.dev")).toBeNull();
+    expect(parseSiteUrl("https://[2001:db8::1]")).toBeNull();
+    expect(parseSiteUrl("https://rwaq.app:8796")).toBeNull();
+    expect(parseSiteUrl("https://rwaq.app")).toBe("https://rwaq.app");
     expect(parseSiteUrl("https://www.example.com/company")).toBeNull();
     expect(parseSiteUrl("https://www.example.com/?ref=test")).toBeNull();
     expect(parseSiteUrl("https://www.example.com/#section")).toBeNull();
@@ -44,6 +49,9 @@ test.describe("config validation", () => {
     expect(parseContactEmail("")).toBeNull();
     expect(parseContactEmail("not-an-email")).toBeNull();
     expect(parseContactEmail("bad email@example.com")).toBeNull();
+    expect(parseContactEmail("info@rwaq.app?subject=bad.com")).toBeNull();
+    expect(parseContactEmail("info@-rwaq.app")).toBeNull();
+    expect(parseContactEmail("info@rwaq.app")).toBe("info@rwaq.app");
     expect(parseContactEmail("support@rwaq-meet.com")).toBeNull();
     expect(parseContactEmail("help@mail.rwaq-meet.com")).toBeNull();
   });

@@ -20,11 +20,21 @@ export function buildPageMetadata({
     ? title
     : `${title} — ${siteConfig.companyName}`;
   const canIndex = Boolean(indexable && isIndexable);
+  // Avoid generating localhost or preview-host URLs from an implicit metadataBase.
+  const images = canIndex && siteConfig.productionUrl
+    ? [{
+        url: new URL("/brand/rwaq-falak-social.png", siteConfig.productionUrl),
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Rwaq Falak — We build software. We run it, too. Two orbital arcs below the company logo.",
+      }]
+    : undefined;
 
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    ...(siteConfig.productionUrl
+    ...(canIndex
       ? {
           alternates: {
             canonical: path,
@@ -37,10 +47,11 @@ export function buildPageMetadata({
       siteName: siteConfig.companyName,
       title: fullTitle,
       description,
-      ...(siteConfig.productionUrl ? { url: path } : {}),
+      ...(canIndex ? { url: path, images } : {}),
     },
     twitter: {
-      card: "summary",
+      card: images ? "summary_large_image" : "summary",
+      images,
       title: fullTitle,
       description,
     },

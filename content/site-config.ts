@@ -15,9 +15,8 @@ export interface SiteConfig {
   locale: string;
   dir: "ltr" | "rtl";
   /**
-   * Production domain is not yet confirmed.
-   * Set NEXT_PUBLIC_SITE_URL when a verified company domain is provisioned.
-   * Never set this to rwaq-meet.com.
+   * Use https://rwaq.app only for the production build.
+   * Leave unset for unindexed previews.
    */
   productionUrl: string | null;
   productUrl: string;
@@ -25,8 +24,7 @@ export interface SiteConfig {
   productPrivacyUrl: string;
   productTermsUrl: string;
   /**
-   * Monitored company email address is not yet confirmed.
-   * Set NEXT_PUBLIC_COMPANY_CONTACT_EMAIL when a verified inbox is ready.
+   * Set NEXT_PUBLIC_COMPANY_CONTACT_EMAIL after verifying mail delivery.
    * Keeping this null omits /contact and all corporate contact actions.
    */
   companyContactEmail: string | null;
