@@ -34,6 +34,7 @@ test("Worker serves the production routes, social assets and discovery files", a
   for (const route of routes) {
     const response = await page.goto(route, { waitUntil: "networkidle" });
     expect(response?.status(), route).toBe(200);
+    expect(response?.headers()["cache-control"]).toContain("no-transform");
     await expect(page.locator("h1")).toHaveCount(1);
     const head = page.locator("head");
     const meta = (name: string) => head.locator(`meta[property="${name}"],meta[name="${name}"]`);
