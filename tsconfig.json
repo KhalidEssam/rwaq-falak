@@ -40,6 +40,9 @@
     "node_modules",
     ".next",
     ".next-configured",
+    ".open-next",
+    ".wrangler",
+    "worker-bundle",
     "playwright-report",
     "test-results"
   ]

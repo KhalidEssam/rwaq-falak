@@ -14,6 +14,10 @@ const eslintConfig = [
     ignores: [
       ".next/**",
       ".next-configured/**",
+      ".open-next/**",
+      ".wrangler/**",
+      "worker-bundle/**",
+      "worker-configuration.d.ts",
       "node_modules/**",
       "out/**",
       "playwright-report/**",
