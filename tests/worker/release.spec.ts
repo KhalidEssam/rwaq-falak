@@ -139,6 +139,17 @@ test("Worker serves the production routes, social assets and discovery files", a
 
   for (const route of routes) {
     const response = await openPage(page, route);
+    // Lazy covers can still be in flight after load. Verify each one before
+    // navigating away so Chrome doesn't cancel a valid image request.
+    if (route === "/portfolio") {
+      await page.locator("main article img").evaluateAll(async (images) => {
+        await Promise.all(images.map(async (el) => {
+          const image = el as HTMLImageElement;
+          image.loading = "eager";
+          await image.decode();
+        }));
+      });
+    }
     expect(response?.headers()["cache-control"]).toContain("no-transform");
     await expect(page.locator("h1")).toHaveCount(1);
     const head = page.locator("head");
