@@ -4,6 +4,27 @@
   background-color: var(--color-white);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .heroBand h1 span:last-child {
+    animation: welcome 520ms var(--ease-out) both;
+  }
+  .heroBand a {
+    transition:
+      transform 180ms var(--ease-out),
+      background-color 180ms var(--ease-out);
+  }
+  .heroBand a:is(:hover, :focus-visible) {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes welcome {
+  from {
+    opacity: 0.55;
+    transform: translateY(0.15em);
+  }
+}
+
 /* Diffused Apricot & Lilac washes localized behind the tech stack row,
    fading smoothly toward white at the lower edge */
 .atmosphericWash {

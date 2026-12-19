@@ -81,7 +81,8 @@ try {
     await new Promise((r) => setTimeout(r, 500));
   }
   browser = await chromium.launch({ channel: "chrome" });
-  pg = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  pg = await context.newPage();
   pg.setDefaultTimeout(15000);
   const field = (n) => pg.locator('main [name="' + n + '"]'),
     click = (v) => pg.locator('main button[value="' + v + '"]').click();
@@ -164,6 +165,19 @@ try {
   await saved("Draft saved");
   const url2 = host + "/portfolio/studio-" + id;
   assert.equal((await fetch(url2)).status, 404);
+  const preview = await pg.getByRole("link", {name:"Preview saved portfolio"}).getAttribute("href");
+  assert(preview?.startsWith("/admin/preview/"));
+  assert.equal((await fetch(host+preview, {redirect:"manual"})).status,307);
+  const [review] = await Promise.all([
+    context.waitForEvent("page"),
+    pg.getByRole("link", {name:"Preview saved portfolio"}).click(),
+  ]);
+  await review.getByRole("link", {name:"View Studio "+id+" case study"}).click();
+  await review.getByRole("button", {name:"Enlarge screenshot"}).click();
+  await review.locator("dialog[open]").waitFor();
+  await review.keyboard.press("Escape");
+  await review.locator("dialog").waitFor({state:"hidden"});
+  await review.close();
   await shot("editor");
   await pg.setViewportSize({ width: 390, height: 844 });
   await fit();

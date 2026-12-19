@@ -4,6 +4,7 @@ import { publications } from "@/lib/cms/posts";
 import { date, sections, type Kind } from "@/lib/cms/model";
 import { buildPageMetadata } from "@/lib/metadata";
 import { PublicationBody } from "./Publication";
+import { CaseStudy, Portfolio } from "./portfolio/Portfolio";
 
 const headings = {
   blog: "Blog",
@@ -25,6 +26,7 @@ export function collectionMetadata(kind: Kind) {
 export async function Collection({ kind }: { kind: Kind }) {
   const rows = await publications(kind);
   if (!rows.length) notFound();
+  if (kind === "portfolio") return <Portfolio projects={rows} />;
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
       <h1 className="mb-12 text-4xl tracking-tight md:text-6xl">
@@ -57,9 +59,7 @@ export async function Collection({ kind }: { kind: Kind }) {
                   />
                 )}
                 <p className="font-bold text-brand-iris">
-                  {kind === "portfolio"
-                    ? row.data.role || "Project"
-                    : date(row.published)}
+                  {date(row.published)}
                 </p>
                 <h2
                   className="my-3 text-3xl tracking-tight group-hover:underline"
@@ -104,6 +104,7 @@ export async function detailMetadata(kind: Kind, slug: string) {
 export async function Detail({ kind, slug }: { kind: Kind; slug: string }) {
   const [row] = await publications(kind, slug);
   if (!row) notFound();
+  if (kind === "portfolio") return <CaseStudy project={row} />;
   return (
     <article className="mx-auto max-w-3xl px-6 py-16 wrap-anywhere md:py-24">
       <a className="font-semibold text-brand-iris underline" href={"/" + kind}>

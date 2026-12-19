@@ -170,6 +170,16 @@ export default function Composer({
         >
           {preview ? "Back to editing" : "Preview"}
         </button>
+        {kind === "portfolio" && post && (
+          <a
+            href={"/admin/preview/" + post.id}
+            className="studio-link"
+            target="_blank"
+            rel="noopener"
+          >
+            Preview saved portfolio ↗
+          </a>
+        )}
         {post?.live && (
           <a href={url} target="_blank" rel="noopener" className="studio-link">
             View live ↗

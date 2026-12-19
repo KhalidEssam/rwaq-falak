@@ -52,6 +52,9 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
     const missing = await request.get("/media/00000000-0000-0000-0000-000000000000?preview=1");
     expect(missing.status()).toBe(404);
     expect(missing.headers()["cache-control"]).toContain("no-store");
+    const preview = await request.get("/admin/preview/00000000-0000-0000-0000-000000000000", { maxRedirects: 0 });
+    expect(preview.status()).toBe(307);
+    expect(new URL(preview.headers().location!, domain).pathname).toBe("/admin");
   });
 
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {

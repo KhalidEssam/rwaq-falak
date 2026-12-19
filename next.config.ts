@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   htmlLimitedBots: /.*/,
   images: {
     formats: ["image/avif", "image/webp"],
+    localPatterns: [
+      { pathname: "/**", search: "" },
+      { pathname: "/media/*", search: "?preview=1" },
+    ],
   },
 };
 
