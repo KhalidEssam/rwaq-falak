@@ -22,7 +22,8 @@ function auth(path: string, token?: string, body?: object) {
     },
     body: body && JSON.stringify(body),
     cache: "no-store",
-    redirect: "error",
+    // Workers supports manual redirects. Callers reject all non-2xx responses.
+    redirect: "manual",
     signal: AbortSignal.timeout(12000),
   });
 }

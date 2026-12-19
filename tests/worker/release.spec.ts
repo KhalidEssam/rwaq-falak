@@ -38,6 +38,12 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
       });
       expect(result.status()).toBe(status);
     }
+    // Exercise the provider request on the deployed runtime without sending any email.
+    const expired = await request.post("/admin/action", {
+      headers: { origin: domain, cookie: "__Host-rwaq-cms=expired-test-session" },
+      form: { action: "save" },
+    });
+    expect(expired.status()).toBe(401);
   });
 
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
