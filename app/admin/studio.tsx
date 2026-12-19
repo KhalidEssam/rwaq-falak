@@ -10,6 +10,7 @@ import {
   FolderOpen,
   History,
   Images,
+  ListOrdered,
   Newspaper,
   Plus,
   Search,
@@ -28,6 +29,7 @@ import {
 } from "@/lib/cms/model";
 import { SignOut, useSubmit } from "./forms";
 import { Media } from "./media";
+import { PortfolioOrder } from "./portfolio-order";
 
 const Composer = dynamic(() => import("./composer"), {
   loading: () => <p role="status">Opening editor…</p>,
@@ -109,6 +111,8 @@ function Library({ entries, kind }: { entries: Entry[]; kind?: Kind }) {
       (!filter || status(e) === filter) &&
       (e.title + " " + e.slug).toLowerCase().includes(q.trim().toLowerCase()),
   );
+  if (kind === "portfolio")
+    rows.sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   return (
     <>
       <div className="mb-7 flex flex-wrap gap-3">
@@ -143,6 +147,7 @@ function Library({ entries, kind }: { entries: Entry[]; kind?: Kind }) {
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xl wrap-anywhere">{row.title}</h2>
                   <p className="text-sm">
+                    {row.featured && "Featured · "}
                     {sections[row.kind][1]} · Edited {date(row.updated)}
                   </p>
                 </div>
@@ -203,9 +208,14 @@ export function Studio({
   done?: string;
 }) {
   const writing = current?.kind ?? (isKind(create) ? create : undefined);
+  const ordering = !writing && view === "order";
   const active =
     writing ||
-    (view === "history" || view === "media" || isKind(view) ? view : "all");
+    (ordering
+      ? "portfolio"
+      : view === "history" || view === "media" || isKind(view)
+        ? view
+        : "all");
   const kind = isKind(active) ? active : undefined;
   return (
     <div className="studio">
@@ -252,16 +262,26 @@ export function Studio({
           <div>
             <p className="mb-2 font-semibold text-brand-iris">Content studio</p>
             <h1 className="text-4xl tracking-tight">
-              {writing
-                ? (current ? "Edit " : "New ") +
-                  sections[writing][1].toLowerCase()
-                : nav[active][0]}
+              {ordering
+                ? "Reorder projects"
+                : writing
+                  ? (current ? "Edit " : "New ") +
+                    sections[writing][1].toLowerCase()
+                  : nav[active][0]}
             </h1>
           </div>
-          {!writing && kind && (
-            <a className="studio-btn" href={"/admin?create=" + kind}>
-              <Plus size={18} /> New {sections[kind][1].toLowerCase()}
-            </a>
+          {!writing && !ordering && kind && (
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              {kind === "portfolio" &&
+                entries.some((e) => e.kind === "portfolio") && (
+                  <a className="studio-link" href="/admin?view=order">
+                    <ListOrdered size={18} /> Reorder projects
+                  </a>
+                )}
+              <a className="studio-btn" href={"/admin?create=" + kind}>
+                <Plus size={18} /> New {sections[kind][1].toLowerCase()}
+              </a>
+            </div>
           )}
           {active === "all" && (
             <details className="relative">
@@ -287,7 +307,12 @@ export function Studio({
             {events[done]} · v{current.revision}
           </p>
         )}
-        {writing ? (
+        {ordering ? (
+          <PortfolioOrder
+            projects={entries.filter((e) => e.kind === "portfolio")}
+            saved={done === "reorder"}
+          />
+        ) : writing ? (
           <>
             <Composer kind={writing} post={current} assets={assets} />
             {current && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, LogOut } from "lucide-react";
 
 const field =
@@ -9,6 +9,21 @@ const button =
   "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-ink px-6 font-bold text-white transition-colors hover:bg-brand-iris disabled:cursor-wait disabled:opacity-60";
 const secondary =
   "inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-brand-iris hover:underline";
+
+export function useDirtyForm() {
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    function warn(event: BeforeUnloadEvent) {
+      if (form.current?.hasAttribute("data-dirty")) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  return form;
+}
 
 export function useSubmit() {
   const [error, setError] = useState("");
@@ -62,6 +77,10 @@ export function useSubmit() {
         }
         const { id } = await result.json();
         editing?.removeAttribute("data-dirty");
+        if (action === "reorder") {
+          window.location.replace("/admin?view=order&done=reorder");
+          return;
+        }
         window.location.replace(
           id ? `/admin?edit=${id}&done=${action}` : "/admin",
         );
@@ -73,7 +92,9 @@ export function useSubmit() {
         );
       } else if (result.status === 409) {
         setError(
-          "This update changed in another tab. Copy your edits and reload the latest version.",
+          action === "reorder"
+            ? "The project list changed. Reload the page before reordering again."
+            : "This update changed in another tab. Copy your edits and reload the latest version.",
         );
       } else if (result.status === 422) {
         setError("That URL already exists. Choose another slug.");

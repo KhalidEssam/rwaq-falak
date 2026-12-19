@@ -6,6 +6,16 @@ See the [release phases](studio-roadmap.md) for scope and follow-up work.
 
 ## Publishing
 
+### Arrange portfolio projects
+
+1. Choose **Portfolio → [Reorder projects](https://rwaq.app/admin?view=order)**. Drag a row to the desired position or use its up and down buttons.
+2. Select **Feature** on one project to pin it to the first position. It spans the full gallery width on larger screens. Select **Featured** again to unpin it and keep it first, or feature another project.
+3. Choose **Save order** to update the public gallery. **Discard changes** restores the saved arrangement. If another tab has saved an order or added a project, reload before trying again.
+
+New projects start at the bottom. Editing, unpublishing and republishing preserve their places. Drafts can reserve a position but stay private, even when featured. The layout is separate from article history.
+
+### Edit and publish
+
 - Use **Create** or the sidebar to start a company update, a blog article or a portfolio project. Search existing work by title, URL slug or publication status.
 - Choose the URL slug carefully. It is fixed after first save. Use lowercase English letters, digits and hyphens. Fill in the summary, format the body, and add any images. Project entries also accept a role and a live HTTPS URL.
 - **Preview** shows your current edits. **Save draft** stores them privately. **Publish** puts the latest editor contents on the website. New entries must be saved before the first publication. Work is saved manually.
@@ -18,6 +28,10 @@ See the [release phases](studio-roadmap.md) for scope and follow-up work.
 - To verify locally, use a schema-only disposable Neon branch. Supply its limited database URL as STUDIO_TEST_DATABASE_URL and set STUDIO_DISPOSABLE_DB=yes. Run `node tests/studio/smoke.mjs` with Chrome installed and ports 3824 and 3825 free. The script runs a local sign-in stub, uploads a test image, and publishes and withdraws entries in that branch. Test data remains in the disposable branch until it expires.
 
 ## Runtime configuration
+
+### Portfolio order
+
+Apply [004](../db/004-portfolio-layout.sql) once as owner in one transaction after migrations 001 through 003, before deploying the ordering controls. This seeds the current public order with no featured project. For a disposable schema-only branch created **after** this migration, initialize its empty layout before running the studio test with `INSERT INTO cms.portfolio_layout(projects) VALUES ('{}') ON CONFLICT DO NOTHING;`.
 
 ### Portfolio demos
 

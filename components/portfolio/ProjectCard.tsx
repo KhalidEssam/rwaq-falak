@@ -14,6 +14,7 @@ type CardProps = {
   demo?: string;
   href: string;
   first: boolean;
+  featured?: boolean;
   preview: boolean;
 };
 
@@ -25,6 +26,7 @@ export function ProjectCard({
   demo,
   href,
   first,
+  featured,
   preview,
 }: CardProps) {
   const video = useRef<HTMLVideoElement>(null);
@@ -32,18 +34,22 @@ export function ProjectCard({
   const [failed, setFailed] = useState(false);
   const query = preview ? "?preview=1" : "";
 
-  const start = useCallback((manual = false) => {
-    const player = video.current;
-    if (!player || !demo || failed || !player.paused) return;
-    if (
-      !manual &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    if (!player.hasAttribute("src")) player.src = "/media/demo/" + demo + query;
-    player.muted = true;
-    void player.play().catch(() => setPlaying(false));
-  }, [demo, failed, query]);
+  const start = useCallback(
+    (manual = false) => {
+      const player = video.current;
+      if (!player || !demo || failed || !player.paused) return;
+      if (
+        !manual &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return;
+      if (!player.hasAttribute("src"))
+        player.src = "/media/demo/" + demo + query;
+      player.muted = true;
+      void player.play().catch(() => setPlaying(false));
+    },
+    [demo, failed, query],
+  );
 
   function stop() {
     const player = video.current;
@@ -55,7 +61,11 @@ export function ProjectCard({
 
   useEffect(() => {
     if (!demo) return;
-    if (video.current?.closest("article")?.matches(":hover") && window.matchMedia("(hover: hover)").matches) start();
+    if (
+      video.current?.closest("article")?.matches(":hover") &&
+      window.matchMedia("(hover: hover)").matches
+    )
+      start();
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onHide = () => {
       if (document.hidden) stop();
@@ -71,6 +81,7 @@ export function ProjectCard({
   return (
     <article
       className={styles.card}
+      data-featured={featured || undefined}
       onPointerEnter={(e) => {
         if (e.pointerType === "mouse") start();
       }}
@@ -86,7 +97,12 @@ export function ProjectCard({
     >
       <div className={styles.heading}>
         <div>
-          <p>{role}</p>
+          <p>
+            {featured && (
+              <strong className={styles.featureLabel}>Featured</strong>
+            )}
+            {role}
+          </p>
           <h2 dir="auto">{title}</h2>
         </div>
         <span className={styles.arrow}>

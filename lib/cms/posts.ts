@@ -26,8 +26,12 @@ export async function library(edit?: string) {
   const sql = database();
   const entries = (await sql`
     SELECT id,kind,title,slug,updated_at::text AS updated,published_at IS NOT NULL AS live,
-      (title,body,draft) IS DISTINCT FROM (published_title,published_body,published) AS changed
-    FROM cms.posts ORDER BY updated_at DESC
+      (title,body,draft) IS DISTINCT FROM (published_title,published_body,published) AS changed,
+      array_position(layout.projects,id) AS position,
+      layout.feature_first AND layout.projects[1]=id AS featured,
+      layout.version AS "layoutVersion"
+    FROM cms.posts LEFT JOIN cms.portfolio_layout layout ON kind='portfolio'
+    ORDER BY updated_at DESC
   `) as Entry[];
   const entry = entries.find((e) => e.id === edit);
   const [assets, history, rows] = await Promise.all([
@@ -58,11 +62,40 @@ export const publications = cache(async (kind: Kind, slug?: string) => {
   const sql = database();
   return (await sql`
     SELECT id,kind,slug,published_title AS title,published_body AS body,
-      coalesce(published,'{}') AS data,published_at::text AS published
-    FROM cms.posts WHERE published_at IS NOT NULL AND kind=${kind}
-      AND (${slug ?? null}::text IS NULL OR slug=${slug ?? null}) ORDER BY published_at DESC
+      coalesce(published,'{}') AS data,published_at::text AS published,
+      layout.feature_first AND layout.projects[1]=id AS featured
+    FROM cms.posts LEFT JOIN cms.portfolio_layout layout ON kind='portfolio'
+    WHERE published_at IS NOT NULL AND kind=${kind}
+      AND (${slug ?? null}::text IS NULL OR slug=${slug ?? null})
+    ORDER BY array_position(layout.projects,id), published_at DESC
   `) as Publication[];
 });
+
+export async function savePortfolioLayout(data: URLSearchParams) {
+  const ids = data.get("order")?.split(",") ?? [];
+  const version = Number(data.get("version"));
+  const featured = data.get("featured");
+  if (
+    !Number.isSafeInteger(version) ||
+    version < 1 ||
+    !ids.length ||
+    ids.some((id) => !uuid.test(id)) ||
+    new Set(ids).size !== ids.length ||
+    (featured !== "true" && featured !== "false")
+  )
+    return 400;
+
+  // Save only a permutation of the current projects. Another save or a new
+  // project invalidates a stale tab without changing any article snapshots.
+  const [row] = await database()`
+    UPDATE cms.portfolio_layout
+    SET projects=${ids}::uuid[], feature_first=${featured === "true"}, version=version+1
+    WHERE version=${version} AND cardinality(projects)=${ids.length}
+      AND projects @> ${ids}::uuid[]
+    RETURNING version
+  `;
+  return row ? 200 : 409;
+}
 
 export async function publicPaths() {
   if (!process.env.CMS_DATABASE_URL) return [];
@@ -155,7 +188,8 @@ export async function writePost(action: string, data: URLSearchParams) {
   };
   // Keep the server-managed clip across saves. A form cannot attach another project's video.
   if (kind === "portfolio" && id) {
-    const [row] = await sql`SELECT draft->>'demo' AS demo FROM cms.posts WHERE id=${id} AND revision=${revision}`;
+    const [row] =
+      await sql`SELECT draft->>'demo' AS demo FROM cms.posts WHERE id=${id} AND revision=${revision}`;
     if (row?.demo) details.demo = row.demo;
   }
   const draft = JSON.stringify(details);

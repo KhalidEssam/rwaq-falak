@@ -8,7 +8,7 @@ import {
   sessionOptions,
   verifyCode,
 } from "@/lib/cms/auth";
-import { database, writePost } from "@/lib/cms/posts";
+import { database, savePortfolioLayout, writePost } from "@/lib/cms/posts";
 
 function reply(status: number, id?: string) {
   return NextResponse.json(
@@ -76,6 +76,7 @@ export async function POST(request: Request) {
       return result;
     }
     if (!action || !(await isAdmin())) return reply(401);
+    if (action === "reorder") return reply(await savePortfolioLayout(form));
     const id = await writePost(action, form);
     if (id === null) return reply(400);
     return id ? reply(200, id) : reply(409);

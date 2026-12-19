@@ -29,6 +29,9 @@ export type Entry = {
   slug: string;
   live: boolean;
   changed: boolean;
+  position?: number;
+  featured?: boolean;
+  layoutVersion?: number;
   updated: string;
 };
 export type Post = Entry & { body: string; revision: number; draft: Details };
@@ -45,6 +48,7 @@ export type Publication = Pick<
 > & {
   data: Details;
   published: string;
+  featured?: boolean;
 };
 export function date(value: string) {
   return new Date(value).toLocaleDateString("en-GB", {

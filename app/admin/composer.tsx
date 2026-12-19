@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
@@ -22,7 +22,7 @@ import {
   type Post,
 } from "@/lib/cms/model";
 import { PublicationBody } from "@/components/Publication";
-import { useSubmit } from "./forms";
+import { useDirtyForm, useSubmit } from "./forms";
 import { Media } from "./media";
 
 export default function Composer({
@@ -35,7 +35,7 @@ export default function Composer({
   assets: Asset[];
 }) {
   const { submit, busy, error } = useSubmit();
-  const form = useRef<HTMLFormElement>(null);
+  const form = useDirtyForm();
   const dirty = () => form.current?.setAttribute("data-dirty", "yes");
   const initial = post?.draft;
   const [title, setTitle] = useState(post?.title ?? "");
@@ -94,16 +94,6 @@ export default function Composer({
         "link",
       ].map((item) => e?.isActive(item)),
   });
-  useEffect(() => {
-    function warn(e: BeforeUnloadEvent) {
-      if (form.current?.hasAttribute("data-dirty")) {
-        e.preventDefault();
-        e.returnValue = true;
-      }
-    }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
   if (!editor) return <p role="status">Opening editor…</p>;
   function link() {
     if (!editor) return;

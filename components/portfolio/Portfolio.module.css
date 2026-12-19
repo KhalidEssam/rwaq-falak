@@ -82,6 +82,10 @@
   color: var(--color-lilac);
   font-size: 0.95rem;
 }
+.featureLabel {
+  color: var(--color-apricot);
+  margin-inline-end: 0.75rem;
+}
 .heading h2 {
   color: var(--color-white);
   font-size: clamp(2rem, 3.6vw, 3.75rem);
@@ -198,31 +202,29 @@
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .card:only-child {
+  .card:is(:only-child, [data-featured]) {
     grid-column: 1/-1;
-  }
-  .card:only-child {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.55fr);
     grid-template-rows: auto 1fr;
     padding: clamp(2rem, 3.4vw, 3.5rem);
     column-gap: 4%;
   }
-  .card:only-child .heading {
+  .card:is(:only-child, [data-featured]) .heading {
     display: block;
   }
-  .card:only-child .arrow {
+  .card:is(:only-child, [data-featured]) .arrow {
     display: none;
   }
-  .card:only-child .cover {
+  .card:is(:only-child, [data-featured]) .cover {
     grid-column: 2;
     grid-row: 1/-1;
     align-self: center;
     width: 100%;
   }
-  .card:only-child .description a {
+  .card:is(:only-child, [data-featured]) .description a {
     min-height: 3.2rem;
   }
-  .card:only-child .description a svg {
+  .card:is(:only-child, [data-featured]) .description a svg {
     color: var(--color-ink);
     background: var(--color-apricot);
     width: 46px;

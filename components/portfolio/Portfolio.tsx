@@ -58,6 +58,7 @@ export function Portfolio({
               cover={cover}
               demo={project.data.demo}
               first={i === 0}
+              featured={project.featured}
               preview={preview}
             />
           );

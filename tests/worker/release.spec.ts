@@ -24,6 +24,11 @@ async function openPage(page: Page, path: string) {
 test.describe("Public HTTPS", { tag: "@http" }, () => {
   test("CMS sign-in is private and writes require a session and the site origin", async ({ request }) => {
     const page = await request.get("/admin");
+    const reorder = await request.post("/admin/action", {
+      headers: { origin: domain },
+      form: { action: "reorder" },
+    });
+    expect(reorder.status()).toBe(401);
     expect(page.status()).toBe(200);
     expect(page.headers()["cache-control"]).toContain("no-store");
     const html = await page.text();
