@@ -1,0 +1,39 @@
+@font-face {
+  font-family: Alexandria;
+  src: url("../../node_modules/@fontsource-variable/alexandria/files/alexandria-arabic-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+.page {
+  padding-block: clamp(2rem, 5vw, 5rem) 6rem;
+  overflow-wrap: anywhere;
+  font-family: Alexandria, var(--font-urbanist), sans-serif;
+}
+.page[dir="rtl"] article h1 {
+  font-size: clamp(1.875rem, 5vw, 3rem);
+}
+.page[dir="rtl"] article h2 {
+  font-size: clamp(1.4rem, 2.5vw, 2rem);
+}
+.page[dir="rtl"] article p {
+  font-size: 1.0625rem;
+}
+.page[dir="rtl"] :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+.page[dir="rtl"] :is(p, li) {
+  line-height: 1.95;
+}
+.page[dir="rtl"] [dir="auto"] {
+  direction: rtl;
+  text-align: start;
+}
+.page :global(.publication) h2 {
+  margin-block-start: 2.3rem;
+}
+.page :global(.publication) a {
+  text-underline-offset: 0.2em;
+}

@@ -10,9 +10,11 @@ export interface NavItem {
 
 export function currentNavLocation(item: NavItem, pathname: string) {
   if (pathname === item.href) return "page";
-  if (item.id === "portfolio" && pathname.startsWith("/portfolio/")) return "location";
+  if (["portfolio", "blog"].includes(item.id) && pathname.startsWith(item.href + "/")) return "location";
   return undefined;
 }
+
+const blog: NavItem = { id: "blog", label: "Blogs", href: "/blog", available: true };
 
 export const primaryNavItems: NavItem[] = [
   {
@@ -33,6 +35,7 @@ export const primaryNavItems: NavItem[] = [
     href: "/portfolio",
     available: true,
   },
+  blog,
   {
     id: "company",
     label: "Company",
@@ -69,6 +72,7 @@ export const footerSiteLinks: NavItem[] = [
     href: "/company",
     available: routeAvailability.company,
   },
+  blog,
   {
     id: "cloud-partners",
     label: "Cloud partners",

@@ -71,6 +71,18 @@ export const publications = cache(async (kind: Kind, slug?: string) => {
   `) as Publication[];
 });
 
+// Lists and language switches only need the published card, never the full editor document.
+export const blogCards = cache(async () => {
+  if (!process.env.CMS_DATABASE_URL) return [];
+  return (await database()`
+    SELECT slug,published_title AS title,published_at::text AS published,
+      published->>'summary' AS summary,published->'images'->0 AS cover
+    FROM cms.posts WHERE kind='blog' AND published_at IS NOT NULL
+      AND coalesce(published->>'hidden','false') <> 'true'
+    ORDER BY published_at DESC,slug
+  `) as (Pick<Publication,"slug"|"title"|"published"> & {summary?: string; cover?: Asset})[];
+});
+
 export async function savePortfolioLayout(data: URLSearchParams) {
   const ids = data.get("order")?.split(",") ?? [];
   const version = Number(data.get("version"));
@@ -135,6 +147,7 @@ export async function writePost(action: string, data: URLSearchParams) {
     slug = field("slug");
   if (
     !isKind(kind) ||
+    (kind === "blog" && slug === "ar") ||
     !title ||
     title.length > 160 ||
     !slugPattern.test(slug) ||

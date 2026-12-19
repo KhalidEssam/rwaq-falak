@@ -5,7 +5,7 @@ import { siteConfig } from "../../content/site-config";
 
 const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
-const routes = ["/", "/products", "/portfolio", "/company", "/book-a-meeting", ...(withContact ? ["/contact"] : [])];
+const routes = ["/", "/products", "/portfolio", "/blog", "/blog/ar", "/company", "/book-a-meeting", ...(withContact ? ["/contact"] : [])];
 const calendar = siteConfig.bookingUrl + "?gv=true";
 
 // Keep CI deterministic. Verify Google's actual availability separately at release.
@@ -13,7 +13,7 @@ async function mockCalendar(page: Page) {
   await page.route(calendar, route => route.fulfill({ contentType: "text/html", body: "<p>Schedule</p>" }));
 }
 const imagePath = "/brand/rwaq-falak-social.png";
-const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"];
+const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg", "/favicon.ico", "/apple-icon.png"];
 
 async function openPage(page: Page, path: string) {
   return test.step(`Open ${path}`, async () => {
@@ -149,7 +149,7 @@ test("Worker serves the production routes, social assets and discovery files", a
     const response = await openPage(page, route);
     // Lazy covers can still be in flight after load. Verify each one before
     // navigating away so Chrome doesn't cancel a valid image request.
-    if (route === "/portfolio") {
+    if (route === "/portfolio" || route.startsWith("/blog")) {
       await page.locator("main article img").evaluateAll(async (images) => {
         await Promise.all(images.map(async (el) => {
           const image = el as HTMLImageElement;
@@ -213,7 +213,7 @@ test("Worker serves the production routes, social assets and discovery files", a
       ).toBe(true);
       continue;
     }
-    if (["/blog", "/updates"].includes(url.pathname) || /^\/portfolio\/[a-z0-9-]+$/.test(url.pathname)) {
+    if (url.pathname === "/updates" || /^\/(blog|portfolio)\/[a-z0-9-]+$/.test(url.pathname)) {
       expect((await request.get(url.pathname)).status()).toBe(200);
       continue;
     }
@@ -283,6 +283,42 @@ if (process.env.CHECK_LIVE_CALENDAR === "1") {
     await expect(page).toHaveURL(/\/book-a-meeting$/);
   });
 }
+
+test("Blogs navigation and language switch work on both indexes", async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({width:768, height:1024});
+  await openPage(page, "/");
+  if (isMobile) await page.getByRole("button", {name:"Open menu"}).click();
+  await page.getByRole("navigation", {name:"Primary"}).getByRole("link", {name:"Blogs"}).click();
+  await expect(page).toHaveURL(/\/blog$/);
+  await expect(page.locator('link[rel="icon"][href^="/favicon.ico"]')).toHaveCount(1);
+  if (process.env.CAPTURE_BLOG) {
+    await page.waitForLoadState("load");
+    await page.screenshot({path: test.info().outputPath("blog.png")});
+  }
+  await page.locator("main [hreflang=ar]").click();
+  await expect(page).toHaveURL(/\/blog\/ar$/);
+  await expect(page.locator('main [lang="ar"][dir=rtl] h1')).toHaveText("المدونة");
+  await page.evaluate(() => document.fonts.ready.then(() => true));
+  expect(await page.evaluate(() => Array.from(document.fonts).some(font =>
+    font.family === "Alexandria" && font.status === "loaded"
+  ))).toBe(true);
+  await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", domain + "/blog");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const first = page.locator("main article a").first();
+  if (await first.count()) {
+    await first.click();
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", "ar_EG");
+    await expect(page.locator('main [dir=rtl] .publication')).toBeVisible();
+    const data = JSON.parse(await page.locator('main script[type="application/ld+json"]').innerText());
+    expect(data["@type"]).toBe("BlogPosting");
+    expect(data.inLanguage).toBe("ar");
+    if (process.env.CAPTURE_BLOG) {
+      await page.waitForLoadState("load");
+      await page.screenshot({path: test.info().outputPath("article.png")});
+    }
+  }
+});
 
 test("Portfolio is reachable through primary navigation", async ({ page, isMobile }) => {
   await openPage(page, "/");

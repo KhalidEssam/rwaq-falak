@@ -216,13 +216,19 @@ export default function Composer({
                 name="slug"
                 required
                 maxLength={80}
-                pattern="[a-z0-9]+(-[a-z0-9]+)*"
+                pattern={kind === "blog" ? "(?!ar$)[a-z0-9]+(-[a-z0-9]+)*" : "[a-z0-9]+(-[a-z0-9]+)*"}
                 readOnly={!!post}
                 placeholder="project-name"
                 value={path}
                 onChange={(e) => setSlug(e.target.value)}
               />
             </span>
+            {kind === "blog" && !post && (
+              <span className="mt-2 block text-sm">
+                For Arabic, add -ar to the English slug, e.g. checkout-in-egypt-ar.
+                The slug ar is reserved for the Arabic index.
+              </span>
+            )}
           </label>
           <label>
             Summary

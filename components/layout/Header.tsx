@@ -103,7 +103,7 @@ export function Header() {
                       href={item.href}
                       aria-current={isCurrent}
                       className={cn(
-                        "inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 lg:px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+                        "inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full px-1.5 min-[850px]:px-2.5 lg:px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
                         isCurrent
                           ? "font-semibold text-[var(--color-ink)]"
                           : "font-[var(--weight-nav)] text-[var(--color-body)] hover:text-[var(--color-ink)]"

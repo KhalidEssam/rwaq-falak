@@ -1,12 +1,12 @@
-import { Detail, detailMetadata } from "@/components/Collection";
+import { BlogArticle, articleMetadata } from "../blog";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props) {
-  return detailMetadata("blog", (await params).slug);
+  return articleMetadata((await params).slug);
 }
 
 export default async function Page({ params }: Props) {
-  return <Detail kind="blog" slug={(await params).slug} />;
+  return <BlogArticle slug={(await params).slug} />;
 }

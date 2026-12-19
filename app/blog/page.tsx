@@ -1,8 +1,8 @@
-import { Collection, collectionMetadata } from "@/components/Collection";
+import { BlogIndex, indexMetadata } from "./blog";
 
 export const dynamic = "force-dynamic";
-export const metadata = collectionMetadata("blog");
+export const metadata = indexMetadata(false);
 
 export default function Page() {
-  return <Collection kind="blog" />;
+  return <BlogIndex arabic={false} />;
 }
