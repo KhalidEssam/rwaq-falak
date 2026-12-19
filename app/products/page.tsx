@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PublishedLinks } from "@/components/PublishedLinks";
+
+export const dynamic = "force-dynamic";
 import { ProductHero } from "@/components/products/ProductHero";
 import { ProductPresentation } from "@/components/products/ProductPresentation";
 import { AttendeeJourney } from "@/components/products/AttendeeJourney";
@@ -24,6 +27,7 @@ export default function ProductsPage() {
       <OrganizerOverview />
       <CommunityOverview />
       <ProductTechnology />
+      <PublishedLinks products />
       <ProductCTA />
     </>
   );

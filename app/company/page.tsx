@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { PublishedLinks } from "@/components/PublishedLinks";
+
+export const dynamic = "force-dynamic";
 import { CompanyHero } from "@/components/company/CompanyHero";
 import { CompanyOverview } from "@/components/company/CompanyOverview";
 import { CompanyOperatingModel } from "@/components/company/CompanyOperatingModel";
@@ -22,6 +25,7 @@ export default function CompanyPage() {
       <CompanyOperatingModel />
       <CompanyProduct />
       <CompanyInfrastructure />
+      <PublishedLinks />
       <ContactCTA
         eyebrow={companyPageCopy.contact.eyebrow}
         heading={companyPageCopy.contact.heading}

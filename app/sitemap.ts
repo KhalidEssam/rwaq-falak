@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { routeAvailability, siteConfig } from "@/content/site-config";
+import { publicPaths } from "@/lib/cms/posts";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!siteConfig.productionUrl) {
     return [];
   }
@@ -56,5 +59,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     });
   }
 
+  const paths = await publicPaths();
+  for (const kind of new Set(paths.map(p => p.kind))) entries.push({ url: baseUrl + "/" + kind });
+  for (const {kind,slug} of paths) entries.push({ url: baseUrl + "/" + kind + "/" + slug });
   return entries;
 }

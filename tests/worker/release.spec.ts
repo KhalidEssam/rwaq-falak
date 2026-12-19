@@ -44,6 +44,14 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
       form: { action: "save" },
     });
     expect(expired.status()).toBe(401);
+    const upload = await request.post("/admin/action", {
+      headers: { origin: domain, "content-type": "image/webp" },
+      data: Buffer.from("invalid image"),
+    });
+    expect(upload.status()).toBe(401);
+    const missing = await request.get("/media/00000000-0000-0000-0000-000000000000?preview=1");
+    expect(missing.status()).toBe(404);
+    expect(missing.headers()["cache-control"]).toContain("no-store");
   });
 
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
@@ -166,6 +174,10 @@ test("Worker serves the production routes, social assets and discovery files", a
       expect(url.origin === "https://rwaq-meet.com" || (withContact && href === "mailto:info@rwaq.app"), href).toBe(true);
       continue;
     }
+    if (["/portfolio", "/blog", "/updates"].includes(url.pathname)) {
+      expect((await request.get(url.pathname)).status()).toBe(200);
+      continue;
+    }
     expect(routes).toContain(url.pathname);
     if (url.hash) expect(fragments.get(url.pathname)?.has(url.hash.slice(1)), href).toBe(true);
   }
@@ -189,8 +201,12 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
   expect(await robots.text()).toContain(`Sitemap: ${domain}/sitemap.xml`);
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect(Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]).sort())
-    .toEqual(routes.map(route => domain + route).sort());
+  const urls = Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]!);
+  const base = routes.map(route => domain + route);
+  expect(urls).toEqual(expect.arrayContaining(base));
+  for (const url of urls.filter(url => !base.includes(url))) {
+    expect(url).toMatch(/^https:\/\/rwaq\.app\/(blog|updates|portfolio)(\/[a-z0-9-]+)?$/);
+  }
   for (const path of ["/privacy", "/terms", "/missing-test", ...(!withContact ? ["/contact"] : [])]) {
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }

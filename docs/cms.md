@@ -2,12 +2,19 @@
 
 Open [the studio](https://rwaq.app/admin) and use the registered administrator email. Enter the six-digit code on the same page. The first successful code verifies the address. There is no public registration flow. Sign out when done.
 
+See the [release phases](studio-roadmap.md) for scope and follow-up work.
+
 ## Publishing
 
-- Enter a title and plain text, then choose **Save draft**. Review the saved copy before publishing.
-- **Publish to /updates** copies the draft to the [public feed](https://rwaq.app/updates). The feed returns 404 until the first publication. It is separate from the existing navigation.
-- **Save draft** on a live entry preserves the previous public copy. **Publish changes** replaces it. **Unpublish** removes the public copy and retains the last saved draft.
-- Copy unsaved changes before reloading after a revision conflict. This first version has no autosave, rich text, deletion or version history.
+- Use **Create** or the sidebar to start a company update, a blog article or a portfolio project. Search existing work by title, URL slug or publication status.
+- Choose the URL slug carefully. It is fixed after first save. Use lowercase English letters, digits and hyphens. Fill in the summary, format the body, and add any images. Project entries also accept a role and a live HTTPS URL.
+- **Preview** shows your current edits. **Save draft** stores them privately. **Publish** puts the latest editor contents on the website. New entries must be saved before the first publication. Work is saved manually.
+- Public pages live at [/portfolio](https://rwaq.app/portfolio), [/blog](https://rwaq.app/blog) and [/updates](https://rwaq.app/updates). Empty collections return 404. Products links to published projects. Company links to published articles and updates. The existing Rwaq Meet page stays independent.
+- **Save draft** on a published entry keeps the previous live snapshot. **Unpublish** removes it and retains the last saved draft. **Revision history** offers the latest 100 revision events for that entry. Restoring creates a new private draft. The global history lists the latest 100 events across entries.
+- The search panel overrides the title and description. The first image becomes the share image. Excluding an entry from search removes its detail URL from the sitemap and marks that page noindex. It remains public and appears in its collection. Use drafts for private material.
+- **Media** accepts JPG, PNG and WebP up to 12 MB. The browser converts each upload to a still WebP up to 768 KiB and 1800 pixels on the longest edge. Supply useful alt text. Select up to eight images in the desired order. The first is the cover, which is required for a published portfolio project.
+- Images live in Neon. Anonymous image requests require at least one current publication referencing the image. Removing a reference preserves the original for reuse and revision recovery. There is no permanent deletion tool in this version. Review database storage as the library grows.
+- To verify locally, use a schema-only disposable Neon branch. Supply its limited database URL as STUDIO_TEST_DATABASE_URL and set STUDIO_DISPOSABLE_DB=yes. Run `node tests/studio/smoke.mjs` with Chrome installed and ports 3824 and 3825 free. The script runs a local sign-in stub, uploads a test image, and publishes and withdraws entries in that branch. Test data remains in the disposable branch until it expires.
 
 ## Runtime configuration
 
@@ -25,7 +32,7 @@ Use a separate test project for local work. Set only test secrets in ignored `.e
 ## Provisioning a clean environment
 
 1. Create a Neon Postgres project with Managed Better Auth. Trust https://rwaq.app for the production branch. Disable localhost and unused social providers. Enable email OTP and require verification, disable registration, and revoke sessions on password reset. Register the intended user in Neon Auth without assigning provider admin rights.
-2. As the database owner, create a restricted `rwaq_cms_app` login with a generated password and no role memberships or elevated privileges. Apply [the initial migration](../db/001-cms.sql) once. Retain owner credentials outside the application. The runtime role needs only schema usage and select, insert and update on the posts table.
+2. As the database owner, create a restricted `rwaq_cms_app` login with a generated password and no role memberships or elevated privileges. Apply [001](../db/001-cms.sql), then [002](../db/002-studio.sql) once each as owner. Use one transaction per migration. Retain owner credentials outside the application. The runtime role can read and write posts, read history and add and reuse media. A database trigger records history.
 3. Load secrets into the site Worker using `wrangler secret bulk` with JSON on stdin. GitHub Actions builds without access to these values. The redirect Worker does not require them.
 4. Check the signed-out page, verify an untrusted origin returns 403 and a signed-out save returns 401. On a test project, check draft isolation, publishing, conflicting revisions, withdrawal and sign-out. Run the live HTTP suite after deployment.
 5. The site calls the [Neon email OTP endpoints](https://neon.com/docs/auth/guides/plugins/email-otp) server-side. It passes only the signed session cookie to the provider and checks the verified identity on each editor request. The browser cookie is secure, HTTP-only and limited to eight hours. To revoke access, invalidate the user's sessions in Neon Auth. When replacing the administrator, update both identity secrets together.

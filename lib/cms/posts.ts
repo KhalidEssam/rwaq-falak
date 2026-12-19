@@ -1,77 +1,174 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
+import { cache } from "react";
+import {
+  cleanDocument,
+  isKind,
+  safeLink,
+  slugPattern,
+  uuid,
+  type Asset,
+  type Details,
+  type Entry,
+  type Kind,
+  type Post,
+  type Publication,
+  type Revision,
+} from "./model";
 
-function database() {
+export function database() {
   return neon(process.env.CMS_DATABASE_URL!, {
     fetchOptions: { cache: "no-store", signal: AbortSignal.timeout(12000) },
   });
 }
 
-export type Post = {
-  id: string;
-  title: string;
-  body: string;
-  revision: number;
-  live: boolean;
-  changed: boolean;
-};
-
-export async function editorPosts(edit?: string) {
+export async function library(edit?: string) {
   const sql = database();
-  const posts = await sql`
-    SELECT id, title, published_at IS NOT NULL AS live
+  const entries = (await sql`
+    SELECT id,kind,title,slug,updated_at::text AS updated,published_at IS NOT NULL AS live,
+      (title,body,draft) IS DISTINCT FROM (published_title,published_body,published) AS changed
     FROM cms.posts ORDER BY updated_at DESC
-  ` as Pick<Post, "id" | "title" | "live">[];
-  if (!edit || !posts.some(p => p.id === edit)) return { posts };
-  const [current] = await sql`
-    SELECT id, title, body, revision, published_at IS NOT NULL AS live,
-      (title, body) IS DISTINCT FROM (published_title, published_body) AS changed
-    FROM cms.posts WHERE id = ${edit}
-  ` as Post[];
-  return { posts, current };
+  `) as Entry[];
+  const entry = entries.find((e) => e.id === edit);
+  const [assets, history, rows] = await Promise.all([
+    sql`SELECT id,alt FROM cms.media ORDER BY created_at DESC`,
+    sql`SELECT post_id,revision,event,title,created_at::text AS created FROM cms.history
+        WHERE (${entry?.id ?? null}::uuid IS NULL OR post_id=${entry?.id ?? null})
+        ORDER BY created_at DESC LIMIT 100`,
+    entry
+      ? sql`SELECT title,body,revision,draft,published_at IS NOT NULL AS live,
+      (title,body,draft) IS DISTINCT FROM (published_title,published_body,published) AS changed
+      FROM cms.posts WHERE id=${entry.id}`
+      : [],
+  ]);
+  return {
+    entries,
+    assets: assets as Asset[],
+    history: history as Revision[],
+    current: entry ? ({ ...entry, ...rows[0] } as Post) : undefined,
+  };
 }
 
-export async function publicPosts() {
+export const publications = cache(async (kind: Kind, slug?: string) => {
+  if (
+    !process.env.CMS_DATABASE_URL ||
+    (slug !== undefined && (!slugPattern.test(slug) || slug.length > 80))
+  )
+    return [];
   const sql = database();
-  return await sql`
-    SELECT id, published_title AS title, published_body AS body, published_at AS published
-    FROM cms.posts WHERE published_at IS NOT NULL ORDER BY published_at DESC
-  ` as { id: string; title: string; body: string; published: Date }[];
+  return (await sql`
+    SELECT id,kind,slug,published_title AS title,published_body AS body,
+      coalesce(published,'{}') AS data,published_at::text AS published
+    FROM cms.posts WHERE published_at IS NOT NULL AND kind=${kind}
+      AND (${slug ?? null}::text IS NULL OR slug=${slug ?? null}) ORDER BY published_at DESC
+  `) as Publication[];
+});
+
+export async function publicPaths() {
+  if (!process.env.CMS_DATABASE_URL) return [];
+  return (await database()`SELECT kind,slug FROM cms.posts WHERE published_at IS NOT NULL
+    AND coalesce(published->>'hidden','false') <> 'true'`) as Pick<
+    Publication,
+    "kind" | "slug"
+  >[];
 }
 
 export async function writePost(action: string, data: URLSearchParams) {
-  const id = data.get("id");
-  const revision = Number(data.get("revision"));
-  const title = data.get("title")?.trim();
-  const body = data.get("body")?.trim();
+  const field = (s: string) => data.get(s)?.trim() ?? "";
+  const id = field("id");
+  const revision = Number(field("revision"));
   const sql = database();
-  if (id && (!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) ||
-    !Number.isSafeInteger(revision) || revision < 1)) return null;
-
+  if (id && (!uuid.test(id) || !Number.isSafeInteger(revision) || revision < 1))
+    return null;
   if (action === "withdraw" && id) {
     const [post] = await sql`
-      UPDATE cms.posts SET published_at = NULL, published_title = NULL, published_body = NULL,
-        revision = revision + 1, updated_at = now()
-      WHERE id = ${id} AND revision = ${revision} AND published_at IS NOT NULL RETURNING id
+      UPDATE cms.posts SET published_at=NULL, published_title=NULL, published_body=NULL, published=NULL,
+        revision=revision+1, updated_at=now(), event='withdraw'
+      WHERE id=${id} AND revision=${revision} AND published_at IS NOT NULL RETURNING id
     `;
     return post?.id;
   }
-  if (!title || title.length > 160 || !body || body.length > 20000) return null;
-  if (!id && action === "save") {
+  if (action === "restore" && id && /^\d{1,9}$/.test(field("version"))) {
     const [post] = await sql`
-      INSERT INTO cms.posts (title, body) VALUES (${title}, ${body}) RETURNING id
+      UPDATE cms.posts p SET title=h.title,body=h.body,draft=h.draft,updated_at=now(),
+        revision=p.revision+1,event='restore' FROM cms.history h
+      WHERE p.id=${id} AND p.revision=${revision} AND h.post_id=p.id AND h.revision=${field("version")}
+      RETURNING p.id
     `;
     return post?.id;
   }
-  if (!id || (action !== "save" && action !== "publish")) return null;
+  const kind = field("kind"),
+    title = field("title"),
+    slug = field("slug");
+  if (
+    !isKind(kind) ||
+    !title ||
+    title.length > 160 ||
+    !slugPattern.test(slug) ||
+    slug.length > 80 ||
+    !["publish", "save"].includes(action) ||
+    (!id && action !== "save")
+  )
+    return null;
+  let cleaned;
+  try {
+    cleaned = cleanDocument(JSON.parse(field("doc")));
+  } catch {
+    return null;
+  }
+  const { doc, body } = cleaned;
+  if (!body || body.length > 20000) return null;
+  const summary = field("summary"),
+    seo = field("seo"),
+    description = field("description");
+  const role = field("role"),
+    website = field("website");
+  if (
+    summary.length > 300 ||
+    seo.length > 80 ||
+    description.length > 180 ||
+    role.length > 100 ||
+    (website && !safeLink(website))
+  )
+    return null;
+  const ids = data.getAll("image");
+  if (
+    ids.length > 8 ||
+    ids.some((i) => !uuid.test(i)) ||
+    new Set(ids).size !== ids.length
+  )
+    return null;
+  const images = ids.length
+    ? ((await sql`SELECT id,alt FROM cms.media
+    WHERE id=ANY(${ids}::uuid[]) ORDER BY array_position(${ids}::uuid[],id)`) as Asset[])
+    : [];
+  if (images.length !== ids.length) return null;
+  const details: Details = {
+    doc,
+    summary,
+    seo,
+    description,
+    hidden: data.has("hidden"),
+    role,
+    website,
+    images,
+  };
+  const draft = JSON.stringify(details);
   const publish = action === "publish";
+  if (publish && kind === "portfolio" && !images.length) return null;
+  if (!id) {
+    const [post] = await sql`INSERT INTO cms.posts (kind,slug,title,body,draft)
+      VALUES (${kind},${slug},${title},${body},${draft}::jsonb) RETURNING id`;
+    return post?.id;
+  }
   const [post] = await sql`
-    UPDATE cms.posts SET title = ${title}, body = ${body}, updated_at = now(),
-      revision = revision + 1,
-      published_at = CASE WHEN ${publish} THEN now() ELSE published_at END,
-      published_title = CASE WHEN ${publish} THEN ${title} ELSE published_title END,
-      published_body = CASE WHEN ${publish} THEN ${body} ELSE published_body END
-    WHERE id = ${id} AND revision = ${revision} RETURNING id
+    UPDATE cms.posts SET title=${title}, body=${body}, draft=${draft}::jsonb,
+      updated_at=now(), revision=revision+1, event=${action},
+      published_at=CASE WHEN ${publish} THEN now() ELSE published_at END,
+      published_title=CASE WHEN ${publish} THEN ${title} ELSE published_title END,
+      published_body=CASE WHEN ${publish} THEN ${body} ELSE published_body END,
+      published=CASE WHEN ${publish} THEN ${draft}::jsonb ELSE published END
+    WHERE id=${id} AND revision=${revision} AND kind=${kind} AND slug=${slug} RETURNING id
   `;
   return post?.id;
 }
