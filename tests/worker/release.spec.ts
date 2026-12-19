@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
@@ -6,19 +6,21 @@ const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
 const routes = ["/", "/products", "/company", ...(withContact ? ["/contact"] : [])];
 const imagePath = "/brand/rwaq-falak-social.png";
+const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"];
 
 async function openPage(page: Page, path: string) {
   return test.step(`Open ${path}`, async () => {
     // Next can keep prefetching after the page is usable.
     const response = await page.goto(path, { waitUntil: "domcontentloaded" });
     expect(response?.status(), path).toBe(200);
+    await page.waitForLoadState("load");
     await expect(page.locator("main h1")).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loaded");
     return response;
   });
 }
 
-if (process.env.TEST_PRODUCTION === "1") {
+test.describe("Public HTTPS", { tag: "@http" }, () => {
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
     for (const path of ["/", "/products?from=www&name=a%2Fb", imagePath, "/missing-test"]) {
       const result = await request.get("https://www.rwaq.app" + path, { maxRedirects: 0 });
@@ -28,21 +30,61 @@ if (process.env.TEST_PRODUCTION === "1") {
       expect(destination.status(), path).toBe(path === "/missing-test" ? 404 : 200);
     }
   });
-}
+
+  test("site serves the deployed build, metadata and assets", async ({ request }) => {
+    const marker = await request.get("/BUILD_ID", { maxRedirects: 0 });
+    expect(marker.status()).toBe(200);
+    const buildId = (await marker.text()).trim();
+    expect(buildId).toMatch(/^[a-zA-Z0-9_-]+$/);
+    if (process.env.EXPECTED_BUILD_ID) expect(buildId).toBe(process.env.EXPECTED_BUILD_ID);
+
+    const assets = new Set(brandAssets);
+    for (const path of routes) {
+      const page = await request.get(path, { maxRedirects: 0 });
+      expect(page.status(), path).toBe(200);
+      expect(page.headers()["content-type"]).toContain("text/html");
+      expect(page.headers()["cache-control"]).toContain("no-transform");
+      const html = await page.text();
+      const url = path === "/" ? domain : domain + path;
+      expect(html.includes(buildId), `build ID on ${path}`).toBe(true);
+      expect(html).toContain(`<link rel="canonical" href="${url}"`);
+      expect(html).toContain(`<meta property="og:url" content="${url}"`);
+      expect(html).toContain(`<meta property="og:image" content="${domain + imagePath}"`);
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"');
+      expect(html).toContain('<meta name="robots" content="index, follow"');
+      expect(html.includes('href="/contact"'), path).toBe(withContact);
+      if (path === "/contact") expect(html).toContain('href="mailto:info@rwaq.app"');
+      for (const match of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
+        if (match[1]) assets.add(match[1]);
+      }
+    }
+    expect([...assets].some(asset => asset.endsWith(".css"))).toBe(true);
+    expect([...assets].some(asset => asset.endsWith(".js"))).toBe(true);
+    await verifyAssetsAndDiscovery(request, assets);
+  });
+});
 
 test("Worker serves the production routes, social assets and discovery files", async ({
   page, request, baseURL,
 }) => {
-  const assets = new Set<string>(["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"]);
+  const assets = new Set(brandAssets);
   const fragments = new Map<string, Set<string>>();
   const links = new Set<string>();
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("requestfailed", request => {
     const reason = request.failure()?.errorText;
-    // Navigating to the next route cancels outstanding background prefetches.
-    if (request.resourceType() === "fetch" && reason === "net::ERR_ABORTED") return;
-    errors.push(`${request.resourceType()} ${new URL(request.url()).pathname}: ${reason}`);
+    const url = new URL(request.url());
+    // Navigation can cancel Next's background fetches. Check cancelled chunks
+    // directly with the rest of the asset URLs after visiting all pages.
+    if (reason === "net::ERR_ABORTED" && url.origin === baseURL) {
+      if (url.pathname.startsWith("/_next/static/")) {
+        assets.add(url.pathname);
+        return;
+      }
+      if (request.resourceType() === "fetch" && routes.includes(url.pathname)) return;
+    }
+    errors.push(`${request.resourceType()} ${url.pathname}: ${reason}`);
   });
   page.on("response", response => {
     if (response.status() >= 400) errors.push(response.url());
@@ -102,9 +144,13 @@ test("Worker serves the production routes, social assets and discovery files", a
     expect(routes).toContain(url.pathname);
     if (url.hash) expect(fragments.get(url.pathname)?.has(url.hash.slice(1)), href).toBe(true);
   }
+  await verifyAssetsAndDiscovery(request, assets);
+});
+
+async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<string>) {
   expect([...assets].filter(path => path.endsWith(".woff2")).length).toBeGreaterThanOrEqual(2);
   for (const path of assets) {
-    const asset = await request.get(path);
+    const asset = await request.get(path, { maxRedirects: 0 });
     expect(asset.status(), path).toBe(200);
     expect(asset.headers()["content-type"], path).not.toContain("text/html");
   }
@@ -121,9 +167,9 @@ test("Worker serves the production routes, social assets and discovery files", a
   expect(Array.from((await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]).sort())
     .toEqual(routes.map(route => domain + route).sort());
   for (const path of ["/privacy", "/terms", "/missing-test", ...(!withContact ? ["/contact"] : [])]) {
-    expect((await request.get(path)).status(), path).toBe(404);
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }
-});
+}
 
 test("keyboard focus, slider wrap, deep links and browser history", async ({ page, isMobile }) => {
   await openPage(page, "/");

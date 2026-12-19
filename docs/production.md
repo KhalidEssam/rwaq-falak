@@ -19,7 +19,9 @@ Create a dedicated [Cloudflare CI token](https://developers.cloudflare.com/worke
 1. Verify the intended revision, review changes to the workflow and lockfile, and confirm the previous good versions of both Workers.
 2. Push to `main`. The Ubuntu runner installs locked dependencies, checks lint and types, tests redirect logic, builds OpenNext, dry-runs both Workers and tests the site locally in Chrome.
 3. The deployment step publishes the primary Worker and then the redirect Worker. Check both version IDs in the job logs. These are separate operations. If the second operation fails the site may already have changed.
-4. The final step runs desktop and mobile tests against both public hosts. Check the [site](https://rwaq.app/), [www redirect](https://www.rwaq.app/products?from=www), [sitemap](https://rwaq.app/sitemap.xml) and the expected Contact state. A failed live test needs review even if the deployment itself succeeded.
+4. The final step uses HTTPS requests to check both public hosts. It compares the deployed build ID and page HTML with the build just produced, then checks redirects, metadata, linked assets, Contact, crawling rules, sitemap and missing routes. HTTP 403 and any other unexpected status fail the check.
+
+GitHub-hosted Chrome received 403 on the public homepage. The desktop and mobile browser tests run against the local Worker before deployment. To independently repeat the browser checks against production from a visitor network, use `TEST_PRODUCTION=1 EXPECT_CONTACT=1 npm run test:worker` with Chrome installed. Omit `EXPECT_CONTACT` if Contact is intentionally hidden.
 
 ## Contact
 

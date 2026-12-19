@@ -72,7 +72,10 @@ jobs:
           ./node_modules/.bin/wrangler deploy --config wrangler.jsonc --message "GitHub main $GITHUB_SHA"
           ./node_modules/.bin/wrangler deploy --config redirect/wrangler.jsonc --message "GitHub main $GITHUB_SHA"
 
-      - name: Verify both public hosts on desktop and mobile
+      - name: Verify the published build and both hosts over HTTPS
         env:
           TEST_PRODUCTION: "1"
-        run: npm run test:worker -- --retries=1 --max-failures=2 --reporter=line
+        run: |
+          export EXPECTED_BUILD_ID="$(cat .next/BUILD_ID)"
+          test -n "$EXPECTED_BUILD_ID"
+          npm run test:worker -- --project=http --retries=1 --reporter=line
