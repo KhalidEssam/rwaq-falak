@@ -21,6 +21,25 @@ async function openPage(page: Page, path: string) {
 }
 
 test.describe("Public HTTPS", { tag: "@http" }, () => {
+  test("CMS sign-in is private and writes require a session and the site origin", async ({ request }) => {
+    const page = await request.get("/admin");
+    expect(page.status()).toBe(200);
+    expect(page.headers()["cache-control"]).toContain("no-store");
+    const html = await page.text();
+    expect(html.includes('name="robots" content="noindex, nofollow"')).toBe(true);
+    expect(html.includes("Send sign-in code")).toBe(true);
+    expect(html.includes("Save draft")).toBe(false);
+    expect(/postgres(ql)?:\/\/|\.neonauth\.|@gmail\.com/i.test(html)).toBe(false);
+
+    for (const [origin, status] of [[domain, 401], ["https://example.invalid", 403]] as const) {
+      const result = await request.post("/admin/action", {
+        headers: { origin },
+        form: { action: "save" },
+      });
+      expect(result.status()).toBe(status);
+    }
+  });
+
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
     for (const path of ["/", "/products?from=www&name=a%2Fb", imagePath, "/missing-test"]) {
       const result = await request.get("https://www.rwaq.app" + path, { maxRedirects: 0 });

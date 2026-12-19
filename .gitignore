@@ -11,6 +11,7 @@
 # OpenNext and Cloudflare local state
 /.open-next/
 /.wrangler/
+/.neon
 .dev.vars*
 /worker-configuration.d.ts
 /worker-bundle/
