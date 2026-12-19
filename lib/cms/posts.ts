@@ -153,6 +153,11 @@ export async function writePost(action: string, data: URLSearchParams) {
     website,
     images,
   };
+  // Keep the server-managed clip across saves. A form cannot attach another project's video.
+  if (kind === "portfolio" && id) {
+    const [row] = await sql`SELECT draft->>'demo' AS demo FROM cms.posts WHERE id=${id} AND revision=${revision}`;
+    if (row?.demo) details.demo = row.demo;
+  }
   const draft = JSON.stringify(details);
   const publish = action === "publish";
   if (publish && kind === "portfolio" && !images.length) return null;

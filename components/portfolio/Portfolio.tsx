@@ -1,6 +1,6 @@
-import Image from "next/image";
+import { Orbit } from "./Orbit";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ProjectCard } from "./ProjectCard";
 import { PublicationBody } from "@/components/Publication";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -9,37 +9,6 @@ import { Gallery } from "./Gallery";
 import styles from "./Portfolio.module.css";
 
 export type Project = Omit<Publication, "published">;
-
-function Orbit() {
-  return (
-    <svg
-      className={styles.orbit}
-      viewBox="0 0 120 120"
-      fill="none"
-      aria-hidden="true"
-    >
-      <g stroke="currentColor" strokeWidth="5">
-        <ellipse
-          cx="60"
-          cy="60"
-          rx="54"
-          ry="24"
-          transform="rotate(-42 60 60)"
-        />
-        <ellipse cx="60" cy="60" rx="54" ry="24" transform="rotate(42 60 60)" />
-      </g>
-      <circle cx="60" cy="60" r="9" fill="var(--color-ink)" />
-      <circle
-        cx="100"
-        cy="24"
-        r="9"
-        fill="var(--color-apricot)"
-        stroke="var(--color-ink)"
-        strokeWidth="3"
-      />
-    </svg>
-  );
-}
 
 export function Portfolio({
   projects,
@@ -74,39 +43,17 @@ export function Portfolio({
             ? `/admin/preview/${project.id}?view=project`
             : `/portfolio/${project.slug}`;
           return (
-            <article key={project.id} className={styles.card}>
-              <a href={href} aria-label={`View ${project.title} case study`}>
-                <div className={styles.heading}>
-                  <div>
-                    <p>{project.data.role || "Software project"}</p>
-                    <h2 dir="auto">{project.title}</h2>
-                  </div>
-                  <span className={styles.arrow}>
-                    <ArrowUpRight aria-hidden="true" />
-                  </span>
-                </div>
-                {cover && (
-                  <div className={styles.cover}>
-                    <Image
-                      src={"/media/" + cover.id + (preview ? "?preview=1" : "")}
-                      alt={cover.alt}
-                      width={1480}
-                      height={900}
-                      unoptimized
-                      loading={i === 0 ? "eager" : "lazy"}
-                    />
-                  </div>
-                )}
-                <div className={styles.description}>
-                  <p dir="auto">
-                    {project.data.summary || project.body.slice(0, 180)}
-                  </p>
-                  <span>
-                    View case study <ArrowRight size={19} aria-hidden="true" />
-                  </span>
-                </div>
-              </a>
-            </article>
+            <ProjectCard
+              key={project.id}
+              title={project.title}
+              role={project.data.role || "Software project"}
+              summary={project.data.summary || project.body.slice(0, 180)}
+              href={href}
+              cover={cover}
+              demo={project.data.demo}
+              first={i === 0}
+              preview={preview}
+            />
           );
         })}
       </div>

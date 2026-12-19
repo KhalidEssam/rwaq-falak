@@ -37,10 +37,19 @@
   font-weight: var(--weight-italic-display);
 }
 .orbit {
-  display: inline;
-  width: 0.82em;
+  display: inline-block;
+  cursor: pointer;
+  border-radius: 50%;
+  width: max(44px, 0.82em);
   color: var(--color-iris);
   vertical-align: -0.045em;
+}
+.orbit:disabled {
+  cursor: default;
+}
+.orbit svg {
+  width: 100%;
+  display: block;
 }
 .intro p,
 .project p {
@@ -58,13 +67,10 @@
   border-radius: clamp(1.5rem, 2vw, 2.25rem);
   background: var(--color-ink);
   color: var(--color-white);
-}
-.card > a {
+  position: relative;
   display: grid;
   gap: clamp(1rem, 2vw, 1.75rem);
   padding: clamp(1.2rem, 2.3vw, 2rem);
-  border-radius: inherit;
-  height: 100%;
 }
 .heading {
   display: flex;
@@ -115,12 +121,53 @@
   aspect-ratio: 1.625;
 }
 .cover img,
+.cover video,
 .stage img {
   position: absolute;
   width: 92%;
   height: 92%;
   object-fit: contain;
   border-radius: 0.75rem;
+}
+.cover video {
+  opacity: 0;
+  pointer-events: none;
+}
+.cover video[data-playing="true"] {
+  opacity: 1;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  flex-wrap: wrap;
+}
+.actions a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: clamp(1.5rem, 2vw, 2.25rem);
+}
+.actions button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 5.5rem;
+  gap: 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-outline);
+  font-size: 0.9375rem;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.actions button:hover {
+  background: var(--color-ink-hover);
+}
+.actions :is(a, button):focus-visible {
+  outline-color: var(--color-white);
 }
 .description {
   display: flex;
@@ -132,7 +179,7 @@
   font-size: 1.05rem;
   line-height: 1.5;
 }
-.description span {
+.description a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -140,10 +187,10 @@
   font-weight: 680;
   color: var(--color-apricot);
 }
-.card a:is(:hover, :focus-visible) .arrow {
+.card:is(:hover, :focus-within) .arrow {
   background: var(--color-white);
 }
-.card a:is(:hover, :focus-visible) .description span {
+.card:is(:hover, :focus-within) .description a {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -154,7 +201,7 @@
   .card:only-child {
     grid-column: 1/-1;
   }
-  .card:only-child > a {
+  .card:only-child {
     grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.55fr);
     grid-template-rows: auto 1fr;
     padding: clamp(2rem, 3.4vw, 3.5rem);
@@ -172,10 +219,10 @@
     align-self: center;
     width: 100%;
   }
-  .card:only-child .description span {
+  .card:only-child .description a {
     min-height: 3.2rem;
   }
-  .card:only-child .description svg {
+  .card:only-child .description a svg {
     color: var(--color-ink);
     background: var(--color-apricot);
     width: 46px;
@@ -276,8 +323,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .orbit {
-    animation: turn-in 700ms var(--ease-out) both;
+  .cover video {
+    transition: opacity 160ms var(--ease-out);
   }
   .card,
   .project,
@@ -286,24 +333,18 @@
     animation: enter 430ms var(--ease-out) both;
   }
   .cover img,
-  .description svg,
+  .description a svg,
   .arrow {
     transition: transform 280ms var(--ease-out);
   }
-  .card a:is(:hover, :focus-visible) .cover img {
+  .card:is(:hover, :focus-within) .cover:not(:has(video)) img {
     transform: scale(1.035);
   }
-  .card a:is(:hover, :focus-visible) .description svg {
+  .card:is(:hover, :focus-within) .description a svg {
     transform: translateX(5px);
   }
-  .card a:is(:hover, :focus-visible) .arrow {
+  .card:is(:hover, :focus-within) .arrow {
     transform: rotate(12deg);
-  }
-}
-@keyframes turn-in {
-  from {
-    transform: rotate(-60deg) scale(0.78);
-    opacity: 0.35;
   }
 }
 @keyframes enter {

@@ -52,6 +52,11 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
     const missing = await request.get("/media/00000000-0000-0000-0000-000000000000?preview=1");
     expect(missing.status()).toBe(404);
     expect(missing.headers()["cache-control"]).toContain("no-store");
+    const demo = await request.get("/media/demo/00000000-0000-0000-0000-000000000000?preview=1", {
+      headers: { range: "bytes=0-31" },
+    });
+    expect(demo.status()).toBe(404);
+    expect(demo.headers()["cache-control"]).toContain("no-store");
     const preview = await request.get("/admin/preview/00000000-0000-0000-0000-000000000000", { maxRedirects: 0 });
     expect(preview.status()).toBe(307);
     expect(new URL(preview.headers().location!, domain).pathname).toBe("/admin");

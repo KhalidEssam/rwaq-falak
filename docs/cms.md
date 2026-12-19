@@ -19,6 +19,14 @@ See the [release phases](studio-roadmap.md) for scope and follow-up work.
 
 ## Runtime configuration
 
+### Portfolio demos
+
+Apply [003](../db/003-project-demos.sql) once as the owner after the studio migration. Each silent, fast-start H.264 MP4 is limited to 2 MiB. Attach a clip through the database by storing the video against its project and assigning its UUID to the draft’s `demo` field in the same transaction. Increment the revision and set the event to `save`. The editor preserves this field across saves. The video is available to visitors only when the published snapshot references the matching clip. Restoring an earlier version also restores its clip selection.
+
+The player waits for hover, keyboard focus or manual play before requesting media. It resets after one play, on pointer exit or Escape. The orbit can be paused with its button. Reduced motion disables automatic video playback and orbital animation.
+
+### Secrets
+
 The production Worker receives four private secrets via Wrangler. Never commit their values, expose them through NEXT_PUBLIC variables, or include them in build logs.
 
 | Secret | Value |

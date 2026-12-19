@@ -172,6 +172,15 @@ try {
     context.waitForEvent("page"),
     pg.getByRole("link", {name:"Preview saved portfolio"}).click(),
   ]);
+  const orbit = review.getByRole("button", {name:"Pause orbit"});
+  await review.emulateMedia({reducedMotion:"no-preference"});
+  await review.waitForFunction(() => document.querySelector("h1 button circle:last-child")
+    ?.getAnimations().length);
+  await orbit.hover();
+  await review.waitForFunction(() => document.querySelector("h1 button circle:last-child")
+    ?.getAnimations().some(animation => animation.playbackRate === 3));
+  await orbit.click();
+  await review.getByRole("button", {name:"Resume orbit"}).waitFor();
   await review.getByRole("link", {name:"View Studio "+id+" case study"}).click();
   await review.getByRole("button", {name:"Enlarge screenshot"}).click();
   await review.locator("dialog[open]").waitFor();
