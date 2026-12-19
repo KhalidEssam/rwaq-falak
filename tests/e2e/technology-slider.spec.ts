@@ -64,7 +64,8 @@ test.describe("technology slider", () => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     const track = page.locator("[data-slider-track]");
-    await track.scrollIntoViewIfNeeded();
+    // The track is already moving on fast loads. Target its stationary viewport.
+    await track.locator("..").scrollIntoViewIfNeeded();
     const position = () =>
       track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
     const pause = page.getByRole("button", {
