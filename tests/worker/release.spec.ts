@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
-const routes = ["/", "/products", "/company", ...(withContact ? ["/contact"] : [])];
+const routes = ["/", "/products", "/portfolio", "/company", ...(withContact ? ["/contact"] : [])];
 const imagePath = "/brand/rwaq-falak-social.png";
 const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"];
 
@@ -182,7 +182,7 @@ test("Worker serves the production routes, social assets and discovery files", a
       expect(url.origin === "https://rwaq-meet.com" || (withContact && href === "mailto:info@rwaq.app"), href).toBe(true);
       continue;
     }
-    if (["/portfolio", "/blog", "/updates"].includes(url.pathname)) {
+    if (["/blog", "/updates"].includes(url.pathname) || /^\/portfolio\/[a-z0-9-]+$/.test(url.pathname)) {
       expect((await request.get(url.pathname)).status()).toBe(200);
       continue;
     }
@@ -219,6 +219,19 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }
 }
+
+test("Portfolio is reachable through primary navigation", async ({ page, isMobile }) => {
+  await openPage(page, "/");
+  const menu = page.getByRole("button", { name: "Open menu" });
+  if (isMobile) await menu.click();
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  const portfolio = nav.getByRole("link", { name: "Portfolio" });
+  await portfolio.click();
+  await expect(page).toHaveURL(/\/portfolio$/);
+  await expect(page.locator("main h1")).toContainText("Our work");
+  if (isMobile) await menu.click();
+  await expect(portfolio).toHaveAttribute("aria-current", "page");
+});
 
 test("keyboard focus, slider wrap, deep links and browser history", async ({ page, isMobile }) => {
   await openPage(page, "/");

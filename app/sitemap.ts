@@ -60,7 +60,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const paths = await publicPaths();
-  for (const kind of new Set(paths.map(p => p.kind))) entries.push({ url: baseUrl + "/" + kind });
+  const collections = new Set(["portfolio", ...paths.map(p => p.kind)]);
+  for (const kind of collections) entries.push({ url: baseUrl + "/" + kind });
   for (const {kind,slug} of paths) entries.push({ url: baseUrl + "/" + kind + "/" + slug });
   return entries;
 }

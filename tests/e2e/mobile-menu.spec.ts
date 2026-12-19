@@ -38,8 +38,8 @@ test.describe("mobile menu focus management", () => {
       await page.evaluate(() => document.documentElement.style.overflow)
     ).toBe("hidden");
 
-    // Tab forward through Products, Company, then wrap back to Close trigger
-    const expectedLabels = ["Products", "Company", "Close menu", "Home"];
+    // Tab through the full navigation, then wrap back to the close trigger.
+    const expectedLabels = ["Products", "Portfolio", "Company", "Close menu", "Home"];
     for (const label of expectedLabels) {
       await page.keyboard.press("Tab");
       const active = await page.evaluate(() => {

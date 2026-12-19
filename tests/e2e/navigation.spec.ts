@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const PUBLISHED_ROUTES = ["/", "/products", "/company"] as const;
+const PUBLISHED_ROUTES = ["/", "/products", "/portfolio", "/company"] as const;
 
 test.describe("navigation and HTTP routes", () => {
   test("published pages load cleanly with one H1 and zero console or hydration errors", async ({
@@ -44,6 +44,9 @@ test.describe("navigation and HTTP routes", () => {
       await expect(
         page.locator('header nav a[aria-current="page"]')
       ).toHaveText("Products");
+
+      await page.locator('header nav a[href="/portfolio"]').click();
+      await expect(page.locator('header nav a[aria-current="page"]')).toHaveText("Portfolio");
 
       await page.goto("/company");
       await expect(

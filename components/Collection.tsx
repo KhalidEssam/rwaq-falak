@@ -25,8 +25,8 @@ export function collectionMetadata(kind: Kind) {
 
 export async function Collection({ kind }: { kind: Kind }) {
   const rows = await publications(kind);
-  if (!rows.length) notFound();
   if (kind === "portfolio") return <Portfolio projects={rows} />;
+  if (!rows.length) notFound();
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 md:py-24">
       <h1 className="mb-12 text-4xl tracking-tight md:text-6xl">

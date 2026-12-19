@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const VIEWPORT_WIDTHS = [320, 360, 390, 430, 768, 1024, 1280, 1440, 1920];
-const ROUTES = ["/", "/products", "/company", "/this-page-does-not-exist"];
+const ROUTES = ["/", "/products", "/portfolio", "/company", "/this-page-does-not-exist"];
 
 test.describe("responsive geometry and targets", () => {
   test("zero horizontal overflow, unclipped headings, non-colliding header, and >=44px targets across all widths", async ({

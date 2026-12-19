@@ -36,6 +36,12 @@ export function Portfolio({
           in everyday life.
         </p>
       </header>
+      {!projects.length && (
+        <div className="flex flex-wrap items-center justify-between gap-5 border-t border-brand-border pt-8">
+          <p>Our case studies are coming soon.</p>
+          <Button href="/products">Explore our products</Button>
+        </div>
+      )}
       <div className={styles.grid}>
         {projects.map((project, i) => {
           const cover = project.data.images?.[0];

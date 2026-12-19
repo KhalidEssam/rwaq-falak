@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import type { NavItem } from "@/content/navigation";
+import { currentNavLocation, type NavItem } from "@/content/navigation";
 import { cn } from "@/lib/utils";
 
 interface MobileMenuProps {
@@ -140,18 +140,18 @@ export function MobileMenu({
       <div
         ref={panelRef}
         id={id}
-        className="fixed inset-x-0 top-[var(--header-height)] z-[var(--z-menu)] border-b border-[var(--color-border-subtle)] bg-[var(--color-white)] shadow-[0_16px_40px_rgba(25,24,36,0.08)] md:hidden"
+        className="fixed inset-x-0 top-[var(--header-height)] max-h-[calc(100dvh-var(--header-height))] overflow-y-auto z-[var(--z-menu)] border-b border-[var(--color-border-subtle)] bg-[var(--color-white)] shadow-[0_16px_40px_rgba(25,24,36,0.08)] md:hidden"
       >
         <nav aria-label="Primary" className="px-[var(--gutter-inline)] py-5">
           <ul className="flex flex-col gap-1">
             {items.map((item, index) => {
-              const isCurrent = item.href === currentPath;
+              const isCurrent = currentNavLocation(item, currentPath);
               return (
                 <li key={item.id}>
                   <Link
                     ref={index === 0 ? firstLinkRef : undefined}
                     href={item.href}
-                    aria-current={isCurrent ? "page" : undefined}
+                    aria-current={isCurrent}
                     onClick={() => onClose(false)}
                     className={cn(
                       "flex min-h-[48px] items-center justify-between rounded-xl px-3 text-[1.125rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",

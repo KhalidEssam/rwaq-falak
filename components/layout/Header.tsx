@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import {
+  currentNavLocation,
   getAvailableLinks,
   headerContactAction,
   primaryNavItems,
@@ -67,7 +68,7 @@ export function Header() {
       )}
     >
       <Container size="wide">
-        <div className="flex h-[76px] md:h-[96px] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-6">
+        <div className="flex h-[76px] md:h-[96px] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3 lg:gap-6">
           {/* Left: Approved horizontal logo */}
           <div className="flex items-center justify-start">
             <Link
@@ -77,7 +78,7 @@ export function Header() {
             >
               <BrandLogo
                 variant="lockup"
-                className="w-[140px] md:w-[172px]"
+                className="w-[140px] lg:w-[172px]"
                 decorative
               />
             </Link>
@@ -95,14 +96,14 @@ export function Header() {
               )}
             >
               {navItems.map((item) => {
-                const isCurrent = item.href === pathname;
+                const isCurrent = currentNavLocation(item, pathname);
                 return (
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      aria-current={isCurrent ? "page" : undefined}
+                      aria-current={isCurrent}
                       className={cn(
-                        "inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
+                        "inline-flex h-[44px] min-w-[44px] items-center justify-center rounded-full px-2.5 lg:px-5 text-[0.9375rem] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-out)]",
                         isCurrent
                           ? "font-semibold text-[var(--color-ink)]"
                           : "font-[var(--weight-nav)] text-[var(--color-body)] hover:text-[var(--color-ink)]"

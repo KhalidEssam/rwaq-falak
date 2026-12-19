@@ -135,7 +135,7 @@ test.describe("Phase 02 screenshots", () => {
       path: path.join(OUT_DIR, "mobile-menu-open.png"),
       fullPage: false,
     });
-    // Tab twice from Home -> Products -> Company
+    // Tab twice from Home -> Products -> Portfolio
     await mPage.keyboard.press("Tab");
     await mPage.keyboard.press("Tab");
     await mPage.screenshot({

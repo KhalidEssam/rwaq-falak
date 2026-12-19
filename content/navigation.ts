@@ -8,6 +8,12 @@ export interface NavItem {
   available: boolean;
 }
 
+export function currentNavLocation(item: NavItem, pathname: string) {
+  if (pathname === item.href) return "page";
+  if (item.id === "portfolio" && pathname.startsWith("/portfolio/")) return "location";
+  return undefined;
+}
+
 export const primaryNavItems: NavItem[] = [
   {
     id: "home",
@@ -20,6 +26,12 @@ export const primaryNavItems: NavItem[] = [
     label: "Products",
     href: "/products",
     available: routeAvailability.products,
+  },
+  {
+    id: "portfolio",
+    label: "Portfolio",
+    href: "/portfolio",
+    available: true,
   },
   {
     id: "company",
