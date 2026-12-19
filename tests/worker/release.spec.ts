@@ -13,7 +13,7 @@ async function mockCalendar(page: Page) {
   await page.route(calendar, route => route.fulfill({ contentType: "text/html", body: "<p>Schedule</p>" }));
 }
 const imagePath = "/brand/rwaq-falak-social.png";
-const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg", "/favicon.ico", "/apple-icon.png"];
+const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg", "/favicon.ico", "/apple-icon.png", "/icon.svg"];
 
 async function openPage(page: Page, path: string) {
   return test.step(`Open ${path}`, async () => {
@@ -130,11 +130,12 @@ test("Worker serves the production routes, social assets and discovery files", a
   page.on("requestfailed", request => {
     const reason = request.failure()?.errorText;
     const url = new URL(request.url());
-    // Navigation can cancel Next's background fetches. Check cancelled chunks
-    // directly with the rest of the asset URLs after visiting all pages.
+    // Navigation can cancel background chunks and icons. Fetch each cancelled
+    // asset directly after visiting all pages so broken URLs still fail.
     if (reason === "net::ERR_ABORTED" && url.origin === baseURL) {
-      if (url.pathname.startsWith("/_next/static/")) {
-        assets.add(url.pathname);
+      if (url.pathname.startsWith("/_next/static/") ||
+          (request.resourceType() === "other" && brandAssets.includes(url.pathname))) {
+        assets.add(url.pathname + url.search);
         return;
       }
       if (request.resourceType() === "fetch" && routes.includes(url.pathname)) return;
@@ -225,10 +226,13 @@ test("Worker serves the production routes, social assets and discovery files", a
 
 async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<string>) {
   expect([...assets].filter(path => path.endsWith(".woff2")).length).toBeGreaterThanOrEqual(2);
-  for (const path of assets) {
-    const asset = await request.get(path, { maxRedirects: 0 });
-    expect(asset.status(), path).toBe(200);
-    expect(asset.headers()["content-type"], path).not.toContain("text/html");
+  const paths = Array.from(assets);
+  for (let i = 0; i < paths.length; i += 5) {
+    await Promise.all(paths.slice(i, i + 5).map(async path => {
+      const asset = await request.get(path, { maxRedirects: 0 });
+      expect(asset.status(), path).toBe(200);
+      expect(asset.headers()["content-type"], path).not.toContain("text/html");
+    }));
   }
   const image = await request.get(imagePath);
   expect(image.status()).toBe(200);
@@ -298,10 +302,8 @@ test("Blogs navigation and language switch work on both indexes", async ({ page,
   await page.locator("main [hreflang=ar]").click();
   await expect(page).toHaveURL(/\/blog\/ar$/);
   await expect(page.locator('main [lang="ar"][dir=rtl] h1')).toHaveText("المدونة");
-  await page.evaluate(() => document.fonts.ready.then(() => true));
-  expect(await page.evaluate(() => Array.from(document.fonts).some(font =>
-    font.family === "Alexandria" && font.status === "loaded"
-  ))).toBe(true);
+  await expect.poll(() => page.evaluate(() => Array.from(document.fonts)
+    .find(font => font.family === "Alexandria")?.status)).toBe("loaded");
   await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", domain + "/blog");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const first = page.locator("main article a").first();
