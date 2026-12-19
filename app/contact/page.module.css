@@ -1,0 +1,22 @@
+.contact {
+  background:
+    radial-gradient(ellipse 26rem 13rem at 8% 100%, var(--color-lilac), transparent),
+    radial-gradient(ellipse 20rem 10rem at 28% 100%, var(--color-apricot), transparent);
+}
+.layout {
+  display: grid;
+  gap: 2.5rem;
+  grid-template-areas: "intro" "form" "details";
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(4rem, 7vw, 7rem);
+}
+.intro { grid-area: intro; }
+.details { grid-area: details; }
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-areas: "intro form" "details form";
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 6vw, 6.5rem);
+  }
+  .intro h1 { font-size: clamp(3rem, 5.15vw, 4.5rem); }
+}

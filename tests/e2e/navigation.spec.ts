@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { siteConfig } from "../../content/site-config";
 
 const PUBLISHED_ROUTES = ["/", "/products", "/portfolio", "/company"] as const;
 
@@ -78,8 +77,7 @@ test.describe("navigation and HTTP routes", () => {
           const url = new URL(href);
           expect(
             url.hostname === "rwaq-meet.com" ||
-              url.hostname.endsWith(".rwaq-meet.com") ||
-              (route === "/" && href === siteConfig.bookingUrl)
+              url.hostname.endsWith(".rwaq-meet.com")
           ).toBe(true);
         }
       }

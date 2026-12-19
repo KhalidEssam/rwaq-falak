@@ -37,7 +37,6 @@ export function Hero() {
             <Button
               href={hero.primaryCta.href}
               variant="primary"
-              external
               className="w-full max-w-[16rem] sm:w-auto sm:max-w-none"
             >
               {hero.primaryCta.label}

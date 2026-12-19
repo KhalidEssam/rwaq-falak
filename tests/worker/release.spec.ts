@@ -5,7 +5,13 @@ import { siteConfig } from "../../content/site-config";
 
 const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
-const routes = ["/", "/products", "/portfolio", "/company", ...(withContact ? ["/contact"] : [])];
+const routes = ["/", "/products", "/portfolio", "/company", "/book-a-meeting", ...(withContact ? ["/contact"] : [])];
+const calendar = siteConfig.bookingUrl + "?gv=true";
+
+// Keep CI deterministic. Verify Google's actual availability separately at release.
+async function mockCalendar(page: Page) {
+  await page.route(calendar, route => route.fulfill({ contentType: "text/html", body: "<p>Schedule</p>" }));
+}
 const imagePath = "/brand/rwaq-falak-social.png";
 const brandAssets = ["/brand/urbanist/OFL.txt", "/brand/falak-lockup.svg"];
 
@@ -101,6 +107,7 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
       expect(html).toContain('<meta name="robots" content="index, follow"');
       expect(html.includes('href="/contact"'), path).toBe(withContact);
       if (path === "/contact") expect(html).toContain('href="mailto:info@rwaq.app"');
+      if (path === "/book-a-meeting") expect(html).toContain(`src="${calendar}"`);
       for (const match of html.matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)) {
         if (match[1]) assets.add(match[1]);
       }
@@ -114,6 +121,7 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
 test("Worker serves the production routes, social assets and discovery files", async ({
   page, request, baseURL,
 }) => {
+  await mockCalendar(page);
   const assets = new Set(brandAssets);
   const fragments = new Map<string, Set<string>>();
   const links = new Set<string>();
@@ -177,6 +185,7 @@ test("Worker serves the production routes, social assets and discovery files", a
     fragments.set(route, new Set(details.ids));
     for (const href of details.links) links.add(href);
     for (const url of details.assets) {
+      if (route === "/book-a-meeting" && url === calendar) continue;
       if (url.startsWith("data:")) continue;
       const asset = new URL(url);
       expect(asset.origin, url).toBe(baseURL);
@@ -243,17 +252,37 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
 }
 
 test("The homepage offers a 15-minute meeting and keeps the product link", async ({ page }) => {
+  await mockCalendar(page);
   await openPage(page, "/");
   const hero = page.locator('section[aria-labelledby="hero-heading"]');
   await expect(hero).toContainText("15-minute");
   const booking = hero.getByRole("link", { name: /^Book a meeting session/ });
   await expect(booking).toBeVisible();
   expect(siteConfig.bookingUrl).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\/[\w-]+$/);
-  await expect(booking).toHaveAttribute("href", siteConfig.bookingUrl);
-  await expect(booking).toHaveAttribute("target", "_blank");
-  await expect(booking).toHaveAttribute("rel", /noopener/);
+  await expect(booking).toHaveAttribute("href", "/book-a-meeting");
+  await expect(booking).not.toHaveAttribute("target", "_blank");
   await expect(page.locator("main").getByRole("link", { name: /^Visit Rwaq Meet/ })).toHaveAttribute("href", siteConfig.productUrl);
+  await booking.click();
+  await expect(page).toHaveURL(/\/book-a-meeting$/);
+  const frame = page.locator("main iframe");
+  await expect(frame).toHaveAttribute("src", calendar);
+  await expect(frame).toHaveAttribute("title", /15-minute/);
+  await expect(frame.contentFrame().getByText("Schedule")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Open Google Calendar/ })).toHaveAttribute("href", siteConfig.bookingUrl);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+if (process.env.CHECK_LIVE_CALENDAR === "1") {
+  test("The live Google schedule renders inside the meeting page", async ({ page }) => {
+    await openPage(page, "/");
+    await page.getByRole("link", { name: "Book a meeting session" }).click();
+    await expect(page).toHaveURL(/\/book-a-meeting$/);
+    const frame = page.frameLocator("main iframe");
+    await expect(frame.locator("body")).toContainText(/15\s*min/i, { timeout: 25000 });
+    await expect(frame.getByRole("button").first()).toBeVisible();
+    await expect(page).toHaveURL(/\/book-a-meeting$/);
+  });
+}
 
 test("Portfolio is reachable through primary navigation", async ({ page, isMobile }) => {
   await openPage(page, "/");
@@ -299,6 +328,42 @@ test("keyboard focus, slider wrap, deep links and browser history", async ({ pag
 });
 
 if (withContact) {
+  test("Contact rejects off-site, empty and oversized requests without sending mail", async ({ request }) => {
+    for (const [origin, data, status] of [
+      ["https://example.org", {}, 403],
+      [domain, {}, 400],
+      [domain, { message: "x".repeat(17000) }, 413],
+    ] as const) {
+      const res = await request.post("/api/contact", { headers: { origin }, data });
+      expect(res.status()).toBe(status);
+      expect(res.headers()["cache-control"]).toContain("no-store");
+    }
+  });
+
+  test("Contact keeps the message on failure and shows the receipt after retry", async ({ page }) => {
+    let attempts = 0;
+    await page.route("**/api/contact", route => {
+      attempts++;
+      return route.fulfill(attempts === 1
+        ? { status: 429, json: {} }
+        : { json: { reference: "RF-1234567890", confirmed: true } });
+    });
+    await openPage(page, "/contact");
+    const submit = page.getByRole("button", { name: "Send enquiry" });
+    await submit.click();
+    expect(attempts).toBe(0);
+    await page.getByLabel("Your name").fill("Test User");
+    await page.getByRole("textbox", { name: "Email address" }).fill("test@example.org");
+    await page.getByLabel("Message", { exact: true }).fill("A test enquiry");
+    await submit.click();
+    await expect(page.getByRole("form").getByRole("alert")).toContainText("wait a minute");
+    await expect(page.getByLabel("Message", { exact: true })).toHaveValue("A test enquiry");
+    await submit.click();
+    await expect(page.getByText("Reference RF-1234567890")).toBeVisible();
+    await expect(page.getByText("test@example.org")).toBeVisible();
+    expect(attempts).toBe(2);
+  });
+
   test("Contact is accessible and copies the correct address", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await openPage(page, "/contact");

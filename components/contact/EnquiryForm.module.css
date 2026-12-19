@@ -1,0 +1,63 @@
+.form, .receipt {
+  min-width: 0;
+  grid-area: form;
+}
+
+.form label {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--text-primary);
+  font-weight: 585;
+  font-size: 1rem;
+}
+
+.form :is(input, textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 0.875rem;
+  padding: 0.875rem 1rem;
+  font-weight: var(--weight-body);
+  background: var(--color-white);
+  transition: border-color var(--duration-ui), box-shadow var(--duration-ui);
+}
+
+.form select { appearance: none; padding-inline-end: 3rem; cursor: pointer; }
+.form textarea { resize: vertical; min-height: 8rem; }
+.form textarea::placeholder { color: var(--color-quiet); }
+.form :is(input, textarea, select):focus {
+  outline: 2px solid var(--color-iris);
+  outline-offset: 1px;
+  border-color: var(--color-iris);
+  box-shadow: 0 0 0 5px var(--color-lilac);
+}
+
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-ink);
+  color: white;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  font-size: 1.0625rem;
+  font-weight: 585;
+  transition: background-color var(--duration-ui);
+}
+.submit:hover { background: var(--color-iris); }
+.submit:disabled { opacity: 0.7; cursor: wait; }
+.receipt {
+  align-self: start;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: var(--color-surface-subtle);
+  border-radius: var(--radius-lg);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 36rem) {
+  .submit { width: 100%; }
+  .form p { max-width: none; }
+}

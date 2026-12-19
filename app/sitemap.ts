@@ -17,6 +17,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly",
       priority: 1,
     },
+    {
+      url: `${baseUrl}/book-a-meeting`,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
   ];
 
   if (routeAvailability.products) {

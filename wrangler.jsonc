@@ -8,5 +8,9 @@
   "compatibility_date": "2026-06-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "731942", "simple": { "limit": 3, "period": 60 } },
+    { "name": "CONTACT_TOTAL", "namespace_id": "731943", "simple": { "limit": 12, "period": 60 } }
+  ],
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "rwaq-falak" }]
 }

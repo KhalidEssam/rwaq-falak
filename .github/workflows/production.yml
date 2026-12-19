@@ -41,6 +41,7 @@ jobs:
           npm ci
           npm run lint
           npm run typecheck
+          PW_EXTERNAL_SERVER=1 ./node_modules/.bin/playwright test --project=unit tests/unit/enquiry.spec.ts
           node --test redirect/index.test.mjs
           npm run build:worker
           npm run check:worker

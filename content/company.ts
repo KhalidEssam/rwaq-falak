@@ -46,7 +46,7 @@ export const companyCopy = {
       "Rwaq Falak develops websites and apps for clients and operates Rwaq Meet. Tell us about your project in a 15-minute call.",
     primaryCta: {
       label: "Book a meeting session",
-      href: siteConfig.bookingUrl,
+      href: "/book-a-meeting",
     },
     secondaryCta: {
       label: "About us",

@@ -11,10 +11,10 @@ export const contactCopy = {
     headingPrimary: "Get in touch",
     headingSecondary: "with Rwaq Falak.",
     description:
-      "For company enquiries, business opportunities and potential partnerships, contact Rwaq Falak.",
+      "Have a project in mind or want to work together? Send a message to our team.",
   },
   details: {
-    eyebrow: "Company email",
+    eyebrow: "Prefer email?",
     copyLabel: "Copy email address",
     copiedFeedback: "Email address copied.",
     unsupportedFeedback:
