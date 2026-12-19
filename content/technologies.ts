@@ -8,16 +8,25 @@ export const technologySectionCopy = {
   regionLabel: "Our tech stack",
   previousLabel: "Previous tools",
   nextLabel: "Next tools",
+  pauseLabel: "Pause automatic scrolling",
+  playLabel: "Resume automatic scrolling",
 } as const;
 
 export const technologies: TechnologyItem[] = [
   { id: "nextjs", name: "Next.js" },
   { id: "react", name: "React" },
   { id: "typescript", name: "TypeScript" },
+  { id: "nestjs", name: "NestJS" },
+  { id: "nodejs", name: "Node.js" },
+  { id: "tailwind-css", name: "Tailwind CSS" },
   { id: "react-native", name: "React Native" },
   { id: "expo", name: "Expo" },
   { id: "postgresql", name: "PostgreSQL" },
-  { id: "tailwind-css", name: "Tailwind CSS" },
+  { id: "redis", name: "Redis" },
+  { id: "neon", name: "Neon" },
   { id: "maplibre", name: "MapLibre" },
+  { id: "zod", name: "Zod" },
+  { id: "resend", name: "Resend" },
+  { id: "playwright", name: "Playwright" },
   { id: "sentry", name: "Sentry" },
 ];

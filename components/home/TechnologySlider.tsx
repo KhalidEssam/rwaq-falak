@@ -1,16 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import {
-  technologies,
-  technologySectionCopy,
-} from "@/content/technologies";
+import { technologies, technologySectionCopy } from "@/content/technologies";
 import { cn } from "@/lib/utils";
 import styles from "./Hero.module.css";
 
 const SLIDE_DURATION_MS = 280;
+const PIXELS_PER_SECOND = 32;
 
 function easeOutCubic(progress: number): number {
   return 1 - Math.pow(1 - progress, 3);
@@ -53,6 +51,14 @@ export function TechnologySlider() {
 
   const [visibleCount, setVisibleCount] = useState(6);
   const [announcement, setAnnouncement] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [first, setFirst] = useState(0);
+  const firstRef = useRef(0);
+  const loop = useRef<Animation | null>(null);
+  const tools = [...technologies.slice(first), ...technologies.slice(0, first)];
 
   const totalItems = technologies.length;
   const maxIndex = Math.max(0, totalItems - visibleCount);
@@ -62,7 +68,7 @@ export function TechnologySlider() {
     (list: HTMLUListElement, count: number): number => {
       return count > 0 ? list.clientWidth / count : list.clientWidth;
     },
-    []
+    [],
   );
 
   const indexFromScroll = useCallback(
@@ -73,7 +79,7 @@ export function TechnologySlider() {
       const nearest = Math.round(getScrollOffset(list) / slot);
       return Math.min(maxIdx, Math.max(0, nearest));
     },
-    [getSlotWidth, totalItems]
+    [getSlotWidth, totalItems],
   );
 
   const stopAnimation = useCallback(() => {
@@ -101,8 +107,10 @@ export function TechnologySlider() {
 
       const visible = visibleCountRef.current;
       const endIdx = Math.min(totalItems - 1, index + visible - 1);
-      const firstTool = technologies[index]?.name;
-      const lastTool = technologies[endIdx]?.name;
+      const firstTool =
+        technologies[(firstRef.current + index) % totalItems]?.name;
+      const lastTool =
+        technologies[(firstRef.current + endIdx) % totalItems]?.name;
 
       if (!firstTool || !lastTool) {
         return;
@@ -118,7 +126,7 @@ export function TechnologySlider() {
         setAnnouncement(message);
       }
     },
-    [totalItems]
+    [totalItems],
   );
 
   const settleFromScroll = useCallback(() => {
@@ -126,7 +134,7 @@ export function TechnologySlider() {
       window.clearTimeout(settleTimerRef.current);
       settleTimerRef.current = null;
     }
-    if (animRef.current.frame !== null) {
+    if (loop.current || animRef.current.frame !== null) {
       return;
     }
     const list = listRef.current;
@@ -156,7 +164,7 @@ export function TechnologySlider() {
       const count = visibleCountRef.current;
       const targetOffset = Math.round(targetIndex * getSlotWidth(list, count));
       const prefersReducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
+        "(prefers-reduced-motion: reduce)",
       ).matches;
 
       if (prefersReducedMotion) {
@@ -196,7 +204,7 @@ export function TechnologySlider() {
         const progress = Math.min(1, elapsed / SLIDE_DURATION_MS);
         setScrollOffset(
           currentList,
-          startOffset + delta * easeOutCubic(progress)
+          startOffset + delta * easeOutCubic(progress),
         );
 
         if (progress < 1) {
@@ -210,11 +218,35 @@ export function TechnologySlider() {
 
       animRef.current.frame = requestAnimationFrame(step);
     },
-    [commit, getSlotWidth, stopAnimation]
+    [commit, getSlotWidth, stopAnimation],
   );
+
+  // Transfer the current frame to the native, scroll-snapping list. At the
+  // loop seam, rotate the real items so the visible tools stay together.
+  const takeControl = useCallback(() => {
+    const list = listRef.current;
+    const animation = loop.current;
+    if (!list || !animation) return;
+    const count = visibleCountRef.current;
+    const progress = animation.effect?.getComputedTiming().progress ?? 0;
+    const position = Math.round(progress * totalItems) % totalItems;
+    const index =
+      position <= totalItems - count
+        ? position
+        : Math.floor((totalItems - count) / 2);
+    firstRef.current = (firstRef.current + position - index) % totalItems;
+    setFirst(firstRef.current);
+    animation.cancel();
+    loop.current = null;
+    delete list.dataset.moving;
+    setScrollOffset(list, index * getSlotWidth(list, count));
+    commit(index, false);
+    setPaused(true);
+  }, [commit, getSlotWidth, totalItems]);
 
   const navigate = useCallback(
     (direction: -1 | 1) => {
+      takeControl();
       const count = visibleCountRef.current;
       const maxIdx = Math.max(0, totalItems - count);
       if (maxIdx === 0) {
@@ -240,7 +272,7 @@ export function TechnologySlider() {
 
       scrollToIndex(nextIndex, true);
     },
-    [indexFromScroll, scrollToIndex, totalItems]
+    [indexFromScroll, scrollToIndex, takeControl, totalItems],
   );
 
   // Synchronize visibleCount, active index, and scrollLeft on mount and resize
@@ -264,12 +296,20 @@ export function TechnologySlider() {
 
       const idx = Math.min(
         maxIdx,
-        Math.max(0, pending ?? activeIndexRef.current)
+        Math.max(0, pending ?? activeIndexRef.current),
       );
 
       visibleCountRef.current = n;
       setVisibleCount(n);
 
+      if (loop.current) {
+        const width = getSlotWidth(list, n) * totalItems;
+        const progress = loop.current.effect?.getComputedTiming().progress ?? 0;
+        const duration = (width * 1000) / PIXELS_PER_SECOND;
+        loop.current.effect?.updateTiming({ duration });
+        loop.current.currentTime = progress * duration;
+        return;
+      }
       setScrollOffset(list, Math.round(idx * getSlotWidth(list, n)));
       commit(idx, hadPending);
     };
@@ -291,8 +331,64 @@ export function TechnologySlider() {
     };
   }, [commit, getSlotWidth, settleFromScroll, stopAnimation, totalItems]);
 
+  useEffect(() => {
+    const list = listRef.current!;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      if (media.matches) takeControl();
+      setMotionAllowed(!media.matches);
+    };
+    const observer = new IntersectionObserver(([entry]) =>
+      setInView(entry?.isIntersecting ?? false),
+    );
+    observer.observe(list.parentElement!);
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      observer.disconnect();
+    };
+  }, [takeControl]);
+
+  useEffect(() => {
+    const list = listRef.current!;
+    if (!motionAllowed || paused || !showControls || !list.animate) return;
+    stopAnimation();
+    const width = getSlotWidth(list, visibleCountRef.current) * totalItems;
+    const offset = getScrollOffset(list);
+    list.dataset.moving = "";
+    const animation = list.animate(
+      [
+        { transform: "translateX(0)" },
+        {
+          transform: `translateX(calc(${isRtlDirection(list) ? 100 : -100}% * ${totalItems} / var(--slider-visible)))`,
+        },
+      ],
+      { duration: (width * 1000) / PIXELS_PER_SECOND, iterations: Infinity },
+    );
+    animation.currentTime = (offset * 1000) / PIXELS_PER_SECOND;
+    loop.current = animation;
+    return () => {
+      animation.cancel();
+      loop.current = null;
+      delete list.dataset.moving;
+    };
+  }, [
+    getSlotWidth,
+    motionAllowed,
+    paused,
+    showControls,
+    stopAnimation,
+    totalItems,
+  ]);
+
+  useEffect(() => {
+    if (hovered || !inView) loop.current?.pause();
+    else loop.current?.play();
+  }, [hovered, inView, motionAllowed, paused]);
+
   const handleScroll = useCallback(() => {
-    if (animRef.current.frame !== null) {
+    if (loop.current || animRef.current.frame !== null) {
       return;
     }
     if (settleTimerRef.current !== null) {
@@ -316,7 +412,7 @@ export function TechnologySlider() {
         navigate(rtl ? -1 : 1);
       }
     },
-    [navigate]
+    [navigate],
   );
 
   return (
@@ -328,11 +424,38 @@ export function TechnologySlider() {
     >
       <Container>
         <div className="flex flex-col items-center">
-          <h2 id={eyebrowId} className="section-eyebrow mb-7 md:mb-8">
-            {technologySectionCopy.eyebrow}
-          </h2>
+          <div className="relative mb-7 md:mb-8">
+            <h2 id={eyebrowId} className="section-eyebrow">
+              {technologySectionCopy.eyebrow}
+            </h2>
+            {motionAllowed && showControls && (
+              <button
+                type="button"
+                className={styles.motionControl}
+                aria-label={
+                  paused
+                    ? technologySectionCopy.playLabel
+                    : technologySectionCopy.pauseLabel
+                }
+                onClick={() => (paused ? setPaused(false) : takeControl())}
+              >
+                {paused ? (
+                  <Play aria-hidden size={15} />
+                ) : (
+                  <Pause aria-hidden size={15} />
+                )}
+              </button>
+            )}
+          </div>
 
-          <div className="flex w-full items-center gap-1 sm:gap-4 md:gap-6">
+          <div
+            className="flex w-full items-center gap-1 sm:gap-4 md:gap-6"
+            onPointerEnter={(e) => {
+              if (e.pointerType === "mouse") setHovered(true);
+            }}
+            onPointerLeave={() => setHovered(false)}
+            onFocus={takeControl}
+          >
             {showControls && (
               <button
                 type="button"
@@ -343,7 +466,7 @@ export function TechnologySlider() {
                   "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full",
                   "bg-[var(--color-white)] border border-[var(--color-outline)] text-[var(--color-ink)]",
                   "transition-[background-color,border-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
-                  "hover:border-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.96]"
+                  "hover:border-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.96]",
                 )}
               >
                 <ArrowLeft
@@ -354,7 +477,13 @@ export function TechnologySlider() {
               </button>
             )}
 
-            <div className={styles.sliderViewportWrap}>
+            <div
+              className={styles.sliderViewportWrap}
+              onPointerDown={takeControl}
+              onWheel={(event) => {
+                if (event.deltaX) takeControl();
+              }}
+            >
               <ul
                 ref={listRef}
                 tabIndex={0}
@@ -363,11 +492,22 @@ export function TechnologySlider() {
                 aria-label="Technologies"
                 className={cn(styles.sliderTrack, "scrollbar-none rounded-md")}
               >
-                {technologies.map((tool) => (
-                  <li key={tool.id} className={styles.sliderItem}>
+                {/* Keep the snap targets stationary when the loop hands off at its seam. */}
+                {tools.map((tool, slot) => (
+                  <li key={slot} className={styles.sliderItem}>
                     <span className="tech-name">{tool.name}</span>
                   </li>
                 ))}
+                {motionAllowed &&
+                  tools.slice(0, visibleCount).map((tool) => (
+                    <li
+                      key={"loop-" + tool.id}
+                      aria-hidden="true"
+                      className={styles.sliderItem}
+                    >
+                      <span className="tech-name">{tool.name}</span>
+                    </li>
+                  ))}
               </ul>
             </div>
 
@@ -381,7 +521,7 @@ export function TechnologySlider() {
                   "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full",
                   "bg-[var(--color-white)] border border-[var(--color-outline)] text-[var(--color-ink)]",
                   "transition-[background-color,border-color,transform] duration-[var(--duration-fast)] ease-[var(--ease-out)]",
-                  "hover:border-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.96]"
+                  "hover:border-[var(--color-ink)] hover:bg-[var(--color-surface-subtle)] active:scale-[0.96]",
                 )}
               >
                 <ArrowRight

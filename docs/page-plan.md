@@ -38,12 +38,13 @@ Show these names in order. The categories below are editorial context for the im
 | Order | Tools | Use |
 | --- | --- | --- |
 | 1–3 | Next.js · React · TypeScript | Web application and shared code |
-| 4–5 | React Native · Expo | Mobile application |
-| 6 | PostgreSQL | Product data |
-| 7–9 | Tailwind CSS · MapLibre · Sentry | UI styling, maps and error monitoring |
+| 4–6 | NestJS · Node.js · Tailwind CSS | Backend services and web styling |
+| 7–8 | React Native · Expo | Mobile application |
+| 9–11 | PostgreSQL · Redis · Neon | Databases and caching |
+| 12–16 | MapLibre · Zod · Resend · Playwright · Sentry | Maps, validation, email, browser testing and error monitoring |
 
 - Start with Next.js. Fit six names at 1440 px, roughly four at tablet widths and two at 390 px. Allow a single item at narrow widths or high zoom. Adjust spacing for the longest name. Avoid page-wide horizontal overflow.
-- Use touch scrolling plus **Previous tools** and **Next tools** buttons. Advance one item per press and wrap at either end. Keep focus on the control. Do not autoplay. Keep each name available once to assistive technology and announce the new visible range after a manual change. Respect reduced motion. See [WAI carousel guidance](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/).
+- Scroll continuously while visible, with soft fades at both ends. Pause on hover and provide a pause and resume button. Touch, keyboard and arrow controls switch to manual navigation. Advance one item per press and wrap at either end. Keep each name available once to assistive technology and announce the visible range only after a manual change. Disable autoplay for reduced motion.
 - Use a semantic list that wraps or scrolls without JavaScript. Hide inactive controls if everything fits. Use readable names even if icons fail. These tools describe the product portfolio and do not prescribe dependencies for the company site.
 
 ### Cloud partners

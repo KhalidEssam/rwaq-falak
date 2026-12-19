@@ -104,6 +104,50 @@
   container-type: inline-size;
   flex: 1 1 0%;
   min-width: 0;
+  overflow: clip;
+}
+
+.sliderViewportWrap:has([data-moving]) {
+  --fade: min(14%, 9rem);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+.sliderTrack[data-moving] {
+  overflow: visible;
+  scroll-snap-type: none;
+}
+
+.sliderTrack:not([data-moving]) > [aria-hidden] {
+  display: none;
+}
+
+.sliderTrack:focus-visible {
+  outline-offset: -3px;
+}
+
+.motionControl {
+  position: absolute;
+  inset-inline-start: calc(100% + 0.125rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--color-iris);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.motionControl:hover {
+  background: var(--color-lilac);
 }
 
 .sliderTrack {

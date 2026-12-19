@@ -4,23 +4,30 @@ const EXPECTED_TOOLS = [
   "Next.js",
   "React",
   "TypeScript",
+  "NestJS",
+  "Node.js",
+  "Tailwind CSS",
   "React Native",
   "Expo",
   "PostgreSQL",
-  "Tailwind CSS",
+  "Redis",
+  "Neon",
   "MapLibre",
+  "Zod",
+  "Resend",
+  "Playwright",
   "Sentry",
 ];
 
 test.describe("technology slider", () => {
-  test("renders all nine tools in exact order and matches responsive visible counts", async ({
+  test("renders all tools in exact order and matches responsive visible counts", async ({
     page,
   }, testInfo) => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
 
     const names = await page
-      .locator('[data-slider-track] > li .tech-name')
+      .locator("[data-slider-track] > li:not([aria-hidden]) .tech-name")
       .allTextContents();
     expect(names).toEqual(EXPECTED_TOOLS);
 
@@ -29,11 +36,12 @@ test.describe("technology slider", () => {
       if (!list) return null;
       const visible = Number.parseInt(
         getComputedStyle(list).getPropertyValue("--slider-visible"),
-        10
+        10,
       );
       return {
         visible,
-        scrollbarWidth: window.innerWidth - document.documentElement.clientWidth,
+        scrollbarWidth:
+          window.innerWidth - document.documentElement.clientWidth,
         trackWidth: list.clientWidth,
       };
     });
@@ -49,12 +57,82 @@ test.describe("technology slider", () => {
     }
   });
 
+  test("scrolls continuously with faded edges, pauses on demand and honours reduced motion", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const track = page.locator("[data-slider-track]");
+    await track.scrollIntoViewIfNeeded();
+    const position = () =>
+      track.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const pause = page.getByRole("button", {
+      name: "Pause automatic scrolling",
+    });
+    const resume = page.getByRole("button", {
+      name: "Resume automatic scrolling",
+    });
+    await expect(pause).toBeVisible();
+    await expect(track.getByRole("listitem")).toHaveCount(
+      EXPECTED_TOOLS.length,
+    );
+    expect(
+      await track.evaluate(
+        (el) => getComputedStyle(el.parentElement!).maskImage,
+      ),
+    ).toContain("linear-gradient");
+    const start = await position();
+    await expect.poll(position).toBeLessThan(start - 6);
+    await expect(page.locator('[aria-live="polite"]')).toBeEmpty();
+    if (process.env.CAPTURE_TECH) {
+      await page
+        .getByRole("region", { name: "Our tech stack" })
+        .screenshot({ path: test.info().outputPath("stack.png") });
+    }
+    if (!isMobile) {
+      await track.locator("..").hover();
+      await expect
+        .poll(() => track.evaluate((el) => el.getAnimations()[0]?.playState))
+        .toBe("paused");
+      await page.mouse.move(0, 0);
+      await expect.poll(position).toBeLessThan(start - 14);
+    }
+    await pause.click();
+    await expect(resume).toBeVisible();
+    await expect(track).toHaveCSS("transform", "none");
+    await resume.click();
+    await expect.poll(position).toBeLessThan(-4);
+    // Pause inside the overlap between the last and first sets of tools.
+    await track.evaluate((el) => {
+      const animation = el.getAnimations()[0]!;
+      animation.currentTime =
+        (Number(animation.effect!.getTiming().duration) * 15) / 16;
+    });
+    await pause.click();
+    await expect
+      .poll(() =>
+        track.evaluate((el) => {
+          const left = el.getBoundingClientRect().left;
+          return Array.from(el.children).find(
+            (item) => Math.abs(item.getBoundingClientRect().left - left) < 2,
+          )?.textContent;
+        }),
+      )
+      .toBe("Sentry");
+    await resume.click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(pause).toHaveCount(0);
+    await expect(track).toHaveCSS("transform", "none");
+    await expect(track.locator("li")).toHaveCount(EXPECTED_TOOLS.length);
+  });
+
   test("tool names never clip or overflow their slots across all required widths", async ({
     page,
   }, testInfo) => {
     test.skip(
       testInfo.project.name !== "desktop",
-      "Cross-viewport sweep runs once under desktop project"
+      "Cross-viewport sweep runs once under desktop project",
     );
 
     await page.goto("/");
@@ -66,7 +144,9 @@ test.describe("technology slider", () => {
 
       const measurements = await page.evaluate(() => {
         const items = Array.from(
-          document.querySelectorAll<HTMLLIElement>("[data-slider-track] > li")
+          document.querySelectorAll<HTMLLIElement>(
+            "[data-slider-track] > li:not([aria-hidden])",
+          ),
         );
         return items.map((li) => {
           const span = li.querySelector<HTMLElement>(".tech-name");
@@ -81,7 +161,7 @@ test.describe("technology slider", () => {
       for (const item of measurements) {
         expect(
           item.textWidth,
-          `${item.name} at ${width}px (${item.textWidth} > ${item.liWidth - 12})`
+          `${item.name} at ${width}px (${item.textWidth} > ${item.liWidth - 12})`,
         ).toBeLessThanOrEqual(item.liWidth - 12);
       }
     }
@@ -92,7 +172,7 @@ test.describe("technology slider", () => {
   }, testInfo) => {
     test.skip(
       testInfo.project.name !== "desktop",
-      "Full slider state-machine suite runs under desktop project"
+      "Full slider state-machine suite runs under desktop project",
     );
 
     await page.goto("/");
@@ -105,34 +185,34 @@ test.describe("technology slider", () => {
 
     const slot = await list.evaluate((el) => el.clientWidth / 6);
 
-    // Next 3 times -> index 3 (3 * slot)
-    for (let step = 1; step <= 3; step++) {
+    const last = EXPECTED_TOOLS.length - 6;
+    for (let step = 1; step <= last; step++) {
       await nextBtn.click();
       await page.waitForTimeout(360);
       const scrollLeft = await list.evaluate((el) => el.scrollLeft);
-      expect(Math.abs(scrollLeft - Math.round(step * slot))).toBeLessThanOrEqual(
-        2
-      );
+      expect(
+        Math.abs(scrollLeft - Math.round(step * slot)),
+      ).toBeLessThanOrEqual(2);
     }
 
-    // Wrap forward: 3 -> 0
+    // Wrap forward from the last group
     await nextBtn.click();
     await page.waitForTimeout(360);
     expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
     await expect(liveRegion).toHaveText(
-      "Showing tools 1 to 6 of 9: Next.js through PostgreSQL"
+      "Showing tools 1 to 6 of 16: Next.js through Tailwind CSS",
     );
 
-    // Wrap backward: 0 -> 3
+    // Wrap backward from the start
     await prevBtn.click();
     await page.waitForTimeout(360);
     expect(
       Math.abs(
-        (await list.evaluate((el) => el.scrollLeft)) - Math.round(3 * slot)
-      )
+        (await list.evaluate((el) => el.scrollLeft)) - Math.round(last * slot),
+      ),
     ).toBeLessThanOrEqual(2);
     await expect(liveRegion).toHaveText(
-      "Showing tools 4 to 9 of 9: React Native through Sentry"
+      "Showing tools 11 to 16 of 16: Neon through Sentry",
     );
 
     // Keyboard Enter & Space on buttons
@@ -145,7 +225,7 @@ test.describe("technology slider", () => {
     await page.keyboard.press("Space");
     await page.waitForTimeout(360);
     expect(
-      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot))
+      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot)),
     ).toBeLessThanOrEqual(2);
 
     // ArrowLeft & ArrowRight on focused list
@@ -157,7 +237,7 @@ test.describe("technology slider", () => {
     await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(360);
     expect(
-      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot))
+      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot)),
     ).toBeLessThanOrEqual(2);
 
     // Reset to 0 cleanly
@@ -195,21 +275,21 @@ test.describe("technology slider", () => {
     await prevBtn.click();
     await page.waitForTimeout(360);
 
-    // Rapid 5 clicks: 0 -> 1 -> 2 -> 3 -> 0 -> 1
-    for (let i = 0; i < 5; i++) {
+    // Rapid clicks through a full cycle, plus one
+    for (let i = 0; i < last + 2; i++) {
       await nextBtn.click({ delay: 10 });
     }
     await page.waitForTimeout(420);
     expect(
-      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot))
+      Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot)),
     ).toBeLessThanOrEqual(2);
     await expect(liveRegion).toHaveText(
-      "Showing tools 2 to 7 of 9: React through Tailwind CSS"
+      "Showing tools 2 to 7 of 16: React through React Native",
     );
 
     // Scroll snap restored cleanly
     expect(
-      await list.evaluate((el) => (el as HTMLElement).style.scrollSnapType)
+      await list.evaluate((el) => (el as HTMLElement).style.scrollSnapType),
     ).toBe("");
 
     // Reset to 0 and test direction reversal during animation
@@ -227,23 +307,26 @@ test.describe("technology slider", () => {
     }, slot);
     await page.waitForTimeout(260);
     await expect(liveRegion).toHaveText(
-      "Showing tools 3 to 8 of 9: TypeScript through MapLibre"
+      "Showing tools 3 to 8 of 16: TypeScript through Expo",
     );
 
     await list.hover();
     await page.mouse.wheel(Math.round(slot), 0);
     await page.waitForTimeout(300);
     await expect(liveRegion).toHaveText(
-      "Showing tools 4 to 9 of 9: React Native through Sentry"
+      "Showing tools 4 to 9 of 16: NestJS through PostgreSQL",
     );
 
     // Reduced motion moves immediately
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await nextBtn.click(); // wraps 3 -> 0 immediately
-    await page.waitForTimeout(40);
+    await nextBtn.click();
+    await expect(liveRegion).toHaveText(
+      "Showing tools 5 to 10 of 16: Node.js through Redis",
+    );
+    for (let i = 4; i <= last; i++) await nextBtn.click();
     expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
     await expect(liveRegion).toHaveText(
-      "Showing tools 1 to 6 of 9: Next.js through PostgreSQL"
+      "Showing tools 1 to 6 of 16: Next.js through Tailwind CSS",
     );
 
     // Resize mid-animation from 1440 to 390
@@ -256,7 +339,7 @@ test.describe("technology slider", () => {
     const afterResize = await list.evaluate((el) => {
       const visible = Number.parseInt(
         getComputedStyle(el).getPropertyValue("--slider-visible"),
-        10
+        10,
       );
       const slotWidth = el.clientWidth / visible;
       return {
@@ -268,7 +351,7 @@ test.describe("technology slider", () => {
 
     expect(afterResize.visible).toBe(2);
     expect(
-      Math.abs(afterResize.scrollLeft - Math.round(afterResize.slotWidth))
+      Math.abs(afterResize.scrollLeft - Math.round(afterResize.slotWidth)),
     ).toBeLessThanOrEqual(2);
 
     // Clicking next after resize advances exactly one mobile slot
@@ -276,16 +359,16 @@ test.describe("technology slider", () => {
     await page.waitForTimeout(360);
     const afterNext = await list.evaluate((el) => el.scrollLeft);
     expect(
-      Math.abs(afterNext - Math.round(2 * afterResize.slotWidth))
+      Math.abs(afterNext - Math.round(2 * afterResize.slotWidth)),
     ).toBeLessThanOrEqual(2);
   });
 
-  test("all nine tools remain visible and usable with JavaScript disabled", async ({
+  test("all tools remain visible and usable with JavaScript disabled", async ({
     browser,
   }, testInfo) => {
     test.skip(
       testInfo.project.name !== "desktop",
-      "No-JS check runs once under desktop project"
+      "No-JS check runs once under desktop project",
     );
 
     const context = await browser.newContext({
@@ -301,9 +384,9 @@ test.describe("technology slider", () => {
     }
 
     const items = await page
-      .locator("[data-slider-track] > li .tech-name")
+      .locator("[data-slider-track] > li:not([aria-hidden]) .tech-name")
       .all();
-    expect(items).toHaveLength(9);
+    expect(items).toHaveLength(EXPECTED_TOOLS.length);
     for (const item of items) {
       await expect(item).toBeVisible();
     }
