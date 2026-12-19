@@ -75,4 +75,4 @@ jobs:
       - name: Verify both public hosts on desktop and mobile
         env:
           TEST_PRODUCTION: "1"
-        run: npm run test:worker -- --timeout=120000 --retries=1
+        run: npm run test:worker -- --retries=1 --max-failures=2 --reporter=line

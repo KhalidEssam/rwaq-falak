@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
 
@@ -6,6 +6,17 @@ const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
 const routes = ["/", "/products", "/company", ...(withContact ? ["/contact"] : [])];
 const imagePath = "/brand/rwaq-falak-social.png";
+
+async function openPage(page: Page, path: string) {
+  return test.step(`Open ${path}`, async () => {
+    // Next can keep prefetching after the page is usable.
+    const response = await page.goto(path, { waitUntil: "domcontentloaded" });
+    expect(response?.status(), path).toBe(200);
+    await expect(page.locator("main h1")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe("loaded");
+    return response;
+  });
+}
 
 if (process.env.TEST_PRODUCTION === "1") {
   test("www redirects directly to HTTPS on the apex, including assets and queries", async ({ request }) => {
@@ -27,13 +38,18 @@ test("Worker serves the production routes, social assets and discovery files", a
   const links = new Set<string>();
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(error.message));
+  page.on("requestfailed", request => {
+    const reason = request.failure()?.errorText;
+    // Navigating to the next route cancels outstanding background prefetches.
+    if (request.resourceType() === "fetch" && reason === "net::ERR_ABORTED") return;
+    errors.push(`${request.resourceType()} ${new URL(request.url()).pathname}: ${reason}`);
+  });
   page.on("response", response => {
     if (response.status() >= 400) errors.push(response.url());
   });
 
   for (const route of routes) {
-    const response = await page.goto(route, { waitUntil: "networkidle" });
-    expect(response?.status(), route).toBe(200);
+    const response = await openPage(page, route);
     expect(response?.headers()["cache-control"]).toContain("no-transform");
     await expect(page.locator("h1")).toHaveCount(1);
     const head = page.locator("head");
@@ -51,8 +67,7 @@ test("Worker serves the production routes, social assets and discovery files", a
     await expect(meta("og:image:height")).toHaveAttribute("content", "630");
     expect(await page.locator('a[href="/contact"]').count() > 0).toBe(withContact);
 
-    const details = await page.evaluate(async () => {
-      await document.fonts.ready;
+    const details = await page.evaluate(() => {
       return {
         ids: Array.from(document.querySelectorAll("[id]"), el => el.id),
         links: Array.from(document.links, el => el.href),
@@ -111,7 +126,7 @@ test("Worker serves the production routes, social assets and discovery files", a
 });
 
 test("keyboard focus, slider wrap, deep links and browser history", async ({ page, isMobile }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
+  await openPage(page, "/");
   if (isMobile) {
     const open = page.getByRole("button", { name: "Open menu" });
     await open.press("Enter");
@@ -130,7 +145,7 @@ test("keyboard focus, slider wrap, deep links and browser history", async ({ pag
   await expect(page.locator('[aria-live="polite"]')).toContainText("through Sentry");
   await page.getByRole("button", { name: "Next tools" }).press("Enter");
   await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0);
-  await page.goto("/products#how-it-works");
+  await openPage(page, "/products#how-it-works");
   await expect(page.locator("#how-it-works")).toBeInViewport();
   await page.locator('main a[href="/#cloud-partners"]').first().click();
   await expect(page.locator("#cloud-partners")).toBeInViewport();
@@ -143,7 +158,7 @@ test("keyboard focus, slider wrap, deep links and browser history", async ({ pag
 if (withContact) {
   test("Contact is accessible and copies the correct address", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/contact", { waitUntil: "networkidle" });
+    await openPage(page, "/contact");
     await expect(page.locator('a[href="mailto:info@rwaq.app"]')).toBeVisible();
     const audit = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(audit.violations).toEqual([]);
