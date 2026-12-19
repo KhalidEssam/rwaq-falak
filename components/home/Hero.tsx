@@ -29,7 +29,7 @@ export function Hero() {
             </span>
           </h1>
 
-          <p className="hero-lead mt-6 md:mt-7 max-w-[20rem] sm:max-w-[38.75rem]">
+          <p className="hero-lead mt-6 md:mt-7 max-w-[20rem] sm:max-w-[38.75rem] text-balance">
             {hero.description}
           </p>
 
@@ -38,14 +38,14 @@ export function Hero() {
               href={hero.primaryCta.href}
               variant="primary"
               external
-              className="w-full max-w-[200px] sm:w-auto sm:max-w-none"
+              className="w-full max-w-[16rem] sm:w-auto sm:max-w-none"
             >
               {hero.primaryCta.label}
             </Button>
             <Button
               href={hero.secondaryCta.href}
               variant="secondary"
-              className="w-full max-w-[200px] sm:w-auto sm:max-w-none"
+              className="w-full max-w-[16rem] sm:w-auto sm:max-w-none"
             >
               {hero.secondaryCta.label}
             </Button>

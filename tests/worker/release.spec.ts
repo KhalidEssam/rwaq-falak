@@ -1,6 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFileSync } from "node:fs";
+import { siteConfig } from "../../content/site-config";
 
 const domain = "https://rwaq.app";
 const withContact = process.env.EXPECT_CONTACT === "1";
@@ -179,7 +180,12 @@ test("Worker serves the production routes, social assets and discovery files", a
   for (const href of links) {
     const url = new URL(href);
     if (url.origin !== baseURL) {
-      expect(url.origin === "https://rwaq-meet.com" || (withContact && href === "mailto:info@rwaq.app"), href).toBe(true);
+      expect(
+        url.origin === "https://rwaq-meet.com" ||
+          href === siteConfig.bookingUrl ||
+          (withContact && href === "mailto:info@rwaq.app"),
+        href
+      ).toBe(true);
       continue;
     }
     if (["/blog", "/updates"].includes(url.pathname) || /^\/portfolio\/[a-z0-9-]+$/.test(url.pathname)) {
@@ -219,6 +225,19 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }
 }
+
+test("The homepage offers a 15-minute meeting and keeps the product link", async ({ page }) => {
+  await openPage(page, "/");
+  const hero = page.locator('section[aria-labelledby="hero-heading"]');
+  await expect(hero).toContainText("15-minute");
+  const booking = hero.getByRole("link", { name: /^Book a meeting session/ });
+  await expect(booking).toBeVisible();
+  expect(siteConfig.bookingUrl).toMatch(/^https:\/\/calendar\.google\.com\/calendar\/appointments\/schedules\/[\w-]+$/);
+  await expect(booking).toHaveAttribute("href", siteConfig.bookingUrl);
+  await expect(booking).toHaveAttribute("target", "_blank");
+  await expect(booking).toHaveAttribute("rel", /noopener/);
+  await expect(page.locator("main").getByRole("link", { name: /^Visit Rwaq Meet/ })).toHaveAttribute("href", siteConfig.productUrl);
+});
 
 test("Portfolio is reachable through primary navigation", async ({ page, isMobile }) => {
   await openPage(page, "/");

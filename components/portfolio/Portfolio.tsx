@@ -32,8 +32,8 @@ export function Portfolio({
           Our <em>work</em> <Orbit />
         </h1>
         <p>
-          Explore the software we build and run, who it serves and how it works
-          in everyday life.
+          Explore our own products and the websites and stores we’ve built for
+          clients.
         </p>
       </header>
       {!projects.length && (

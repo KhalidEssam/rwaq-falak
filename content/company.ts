@@ -43,10 +43,10 @@ export const companyCopy = {
     headingPrimary: "We build software.",
     headingSecondary: "We run it, too.",
     description:
-      "Rwaq Falak is a digital venture company. We own and operate Rwaq Meet, an events and community platform in Egypt.",
+      "Rwaq Falak develops websites and apps for clients and operates Rwaq Meet. Tell us about your project in a 15-minute call.",
     primaryCta: {
-      label: "Visit Rwaq Meet",
-      href: siteConfig.productUrl,
+      label: "Book a meeting session",
+      href: siteConfig.bookingUrl,
     },
     secondaryCta: {
       label: "About us",

@@ -19,6 +19,7 @@ export interface SiteConfig {
    * Leave unset for unindexed previews.
    */
   productionUrl: string | null;
+  bookingUrl: string;
   productUrl: string;
   productSupportUrl: string;
   productPrivacyUrl: string;
@@ -41,6 +42,8 @@ export const siteConfig: SiteConfig = {
   locale: "en",
   dir: "ltr",
   productionUrl,
+  bookingUrl:
+    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3YI6IHyPqmaLnVlgjFQ47-PzARpOY771jZll6FemnzIc0untYkA5QLm4bxnM0ZFIJ-RKfzN_m7",
   productUrl: "https://rwaq-meet.com/",
   productSupportUrl: "https://rwaq-meet.com/support",
   productPrivacyUrl: "https://rwaq-meet.com/privacy",
