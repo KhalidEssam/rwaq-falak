@@ -9,7 +9,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 | Destination | Purpose | Primary action |
 | --- | --- | --- |
 | Home · `/` | Identify the owner, see its work and understand the technology behind it | Visit Rwaq Meet |
-| Products · `/products` | Understand how Rwaq Meet works for attendees and hosts | Visit Rwaq Meet |
+| Products · `/products` | Explore the two products Rwaq Falak owns and operates | Visit KDeck or Rwaq Meet |
 | Company · `/company` | Learn how Rwaq Falak develops and operates its products | Get in touch |
 | Contact · `/contact` | Route business and support enquiries correctly | Email Rwaq Falak |
 | Privacy · `/privacy` | Explain the company site's data practices | Contact the responsible team |
@@ -18,7 +18,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 
 **Shared header.** Logo links home. The center capsule contains Home, Products and Company. “Get in touch” opens Contact. Use a single mobile menu with the same order. Mark the current page. Keep the primary product link in the hero visible without opening navigation.
 
-**Shared footer.** Use the horizontal logo, “Rwaq Falak owns and operates Rwaq Meet”, the main routes, [Rwaq Meet](https://rwaq-meet.com/), [product support](https://rwaq-meet.com/support) and published policy links. End with the current year and company name. Omit unavailable destinations across the header, footer and inline calls to action. No empty social links.
+**Shared footer.** Name both owned products and link to [KDeck](https://kdeck.rwaq.app/), [Rwaq Meet](https://rwaq-meet.com/) and [Rwaq Meet support](https://rwaq-meet.com/support). Keep company links, published policies and copyright.
 
 **Language.** English is the working preview language. Keep all copy together by page and keep layout direction flexible. Show a language switch only when an equivalent destination is ready. Preserve product URLs in both directions.
 
@@ -26,7 +26,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 
 1. **Hero.** “We build software.” / *“We run it, too.”* Follow with “Rwaq Falak is a digital venture company. We own and operate Rwaq Meet, an events and community platform in Egypt.” Pair [Visit Rwaq Meet](https://rwaq-meet.com/) with **About us** → `/company`.
 2. **Our tech stack.** Show the [slider](#technology-slider) in the soft wash under the two actions. Let the orbit lead to product imagery. [Desktop](brand/home-desktop.png) · [Mobile](brand/home-mobile.png)
-3. **Rwaq Meet.** “Find an event. Meet your community.” Pair a large discovery screenshot with “People use Rwaq Meet to explore events across Egypt, book tickets and join communities. Hosts use it to publish events and manage attendance.” Link **Explore the product** → `/products`. If there is no approved screenshot, use the product name, copy and link as a complete text section.
+3. **Product showcases.** Present Rwaq Meet with a link to `/products#how-it-works`, then KDeck with its interactive phone preview. Include an ownership statement and direct website link for each.
 4. **How we work.** “What happens after launch?” Explain the ongoing work through one concrete example. “A booking starts online and ends at the door. We build the tools people use to reserve a place and the tools organizers use to check them in.” Link **Meet Rwaq Falak** → `/company`.
 5. **Our cloud partners.** Use the [provider section](#cloud-partners) after the operating example. The first slider answers what we build with. This section explains where the product runs.
 6. **Company enquiries.** “Want to talk about Rwaq Meet or a partnership?” Lead to **Get in touch** → `/contact`. Add a smaller support link for account, ticket and payment issues. If the company inbox is unavailable, omit the business invitation and keep product support in the footer.
@@ -67,7 +67,7 @@ Use a static two-column composition. On mobile, place the introduction above the
 
 ## Products
 
-1. **Product introduction.** Use “Rwaq Meet” as the heading, identify Rwaq Falak as owner and operator, and show **Visit Rwaq Meet**. Give this one product the full page. Add a product index only when another product is ready to publish.
+1. **Product introduction.** Offer direct jumps to KDeck at `#kdeck` and Rwaq Meet at `#how-it-works`. The KDeck section shows a phone with selectable Streaming, Editing and Coding presets adapted from the KDeck web project. Keep setup and licensing on [KDeck](https://kdeck.rwaq.app/). The following sections cover Rwaq Meet.
 2. **For attendees.** “From finding an event to walking in.” Show three captioned steps in sequence — discover an activity, reserve a place, present the ticket. Use one clear screenshot at a time. Avoid mock prices and simulated live counts.
 3. **For organizers.** “Run an event from one place.” Explain publishing a listing, managing ticket availability and checking people in. Use an approved organizer view or concise text.
 4. **Communities.** “Stay in touch after the event.” Explain joining a group and discovering what it hosts next.
@@ -75,9 +75,9 @@ Use a static two-column composition. On mobile, place the introduction above the
 
 ## Company
 
-1. **Identity.** “The company behind Rwaq Meet.” Introduce Rwaq Falak as a digital venture company that develops, owns and operates SaaS products.
+1. **Identity.** Introduce Rwaq Falak as the company behind Rwaq Meet and KDeck.
 2. **Operating model.** Use three short editorial paragraphs under **Build**, **Own** and **Operate**. Connect each to a tangible Rwaq Meet responsibility, from designing a booking journey to maintaining it after release.
-3. **Our work.** Pair a product detail with **Explore Rwaq Meet** → `/products`. Link **Our cloud partners** to `/#cloud-partners` using the published section label. Keep the provider list in one place.
+3. **Our work.** Introduce each product with a link to the matching section on Products and a direct link to its website. Keep the cloud provider list on Home.
 4. **Business contact.** Invite relevant enquiries through Contact. Omit invented founding dates, team profiles, addresses, investment claims and client services.
 
 ## Contact

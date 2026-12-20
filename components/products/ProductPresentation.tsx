@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDownRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { TextLink } from "@/components/ui/TextLink";
 import {
   ProductMedia,
   type ProductMediaAsset,
@@ -30,6 +31,10 @@ export function ProductPresentation({ media }: ProductPresentationProps) {
           headingId="product-presentation-heading"
           className="max-w-[46rem]"
         />
+
+        <TextLink className="mt-4" href={productsCopy.cta.primaryCta.href} external>
+          {productsCopy.cta.primaryCta.label}
+        </TextLink>
 
         {/* Atmospheric editorial map stage */}
         <div

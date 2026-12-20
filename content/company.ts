@@ -12,7 +12,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "01",
     title: "Build",
     summary:
-      "We develop software for the web and mobile, including the tools people use to discover, book and manage events on Rwaq Meet.",
+      "We build web, mobile and desktop apps, from event booking on Rwaq Meet to desktop controls on KDeck.",
     practice:
       "For example, the booking journey on Rwaq Meet, from choosing an event to presenting a ticket.",
   },
@@ -20,7 +20,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "02",
     title: "Own",
     summary:
-      "Rwaq Falak owns Rwaq Meet and is responsible for its product direction and continued development.",
+      "Rwaq Falak owns Rwaq Meet and KDeck. We decide what to build next for each product.",
     practice:
       "That includes deciding how the platform develops and which improvements come next.",
   },
@@ -28,7 +28,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "03",
     title: "Operate",
     summary:
-      "We operate Rwaq Meet and maintain the software and infrastructure behind the platform.",
+      "We operate both products and maintain the software and infrastructure behind them.",
     practice: "That work continues after each release.",
   },
 ];
@@ -37,13 +37,13 @@ export const companyCopy = {
   metadata: {
     title: "Rwaq Falak — We Build and Operate Software Products",
     description:
-      "Rwaq Falak is a digital venture company that develops, owns and operates SaaS products, including Rwaq Meet, an events and community platform in Egypt.",
+      "Rwaq Falak builds websites and apps for clients. We own and operate Rwaq Meet for events in Egypt and KDeck for controlling your desktop from your phone.",
   },
   hero: {
     headingPrimary: "We build software.",
     headingSecondary: "We run it, too.",
     description:
-      "Rwaq Falak develops websites and apps for clients and operates Rwaq Meet. Tell us about your project in a 15-minute call.",
+      "Rwaq Falak builds websites and apps for clients and runs Rwaq Meet and KDeck. Tell us about your project in a 15-minute call.",
     primaryCta: {
       label: "Book a meeting session",
       href: "/book-a-meeting",
@@ -66,8 +66,8 @@ export const companyCopy = {
       href: siteConfig.productUrl,
     },
     secondaryCta: {
-      label: "Explore the product",
-      href: "/products",
+      label: "Explore Rwaq Meet",
+      href: "/products#how-it-works",
       available: routeAvailability.products,
     },
     capabilities: [
@@ -88,7 +88,7 @@ export const companyCopy = {
     eyebrow: "How we work",
     heading: "What happens after launch?",
     description:
-      "A booking starts online and ends at the door. We build the tools people use to reserve a place and the tools organizers use to check them in.",
+      "We keep working on the details people rely on, from scanning a ticket at the door to pairing a phone with a new computer.",
     pillars: operatingPillars.map((pillar) => ({
       index: pillar.index,
       title: pillar.title,
@@ -102,16 +102,16 @@ export const companyCopy = {
   },
   contactCta: {
     eyebrow: "Company enquiries",
-    heading: "Want to talk about Rwaq Meet or a partnership?",
+    heading: "Want to talk about our products or a partnership?",
     primaryCtaLabel: "Get in touch",
     supportPrompt: "Questions about an account, booking or payment?",
     supportLinkLabel: "Get help from Rwaq Meet",
     supportHref: siteConfig.productSupportUrl,
   },
   footer: {
-    ownershipStatement: "Rwaq Falak owns and operates Rwaq Meet.",
+    ownershipStatement: "Rwaq Falak owns and operates Rwaq Meet and KDeck.",
     companyHeading: "Company",
-    productHeading: "Rwaq Meet",
+    productHeading: "Products",
   },
 } as const;
 
@@ -119,14 +119,14 @@ export const companyPageCopy = {
   metadata: {
     title: "Company",
     description:
-      "Learn how Rwaq Falak develops, owns and operates software products, and how that work applies to Rwaq Meet, an events and community platform in Egypt.",
+      "Meet Rwaq Falak, the company that develops, owns and operates Rwaq Meet and KDeck.",
   },
   hero: {
     eyebrow: "Our company",
     headingPrimary: "The company behind",
-    headingSecondary: "Rwaq Meet.",
+    headingSecondary: "Rwaq Meet and KDeck.",
     description:
-      "Rwaq Falak is a digital venture company that develops, owns and operates software products. Our work includes Rwaq Meet, an events and community platform in Egypt.",
+      "Rwaq Falak is a digital venture company. We develop, own and operate software products for the web, phones and desktop computers.",
     primaryCta: {
       label: "Explore our products",
       href: "/products",
@@ -137,8 +137,8 @@ export const companyPageCopy = {
     headingPrimary: "Software with",
     headingSecondary: "long-term ownership.",
     paragraphs: [
-      "Rwaq Falak develops software products and operates them after release. Our work today centers on Rwaq Meet, an events and community platform in Egypt.",
-      "Owning a product means taking responsibility for it over time: deciding how it develops, building the changes and maintaining the systems it runs on.",
+      "Rwaq Meet connects people with events and communities across Egypt. KDeck puts desktop shortcuts and audio controls on a phone.",
+      "We decide how each product develops, build the changes and maintain the systems it runs on.",
     ],
   },
   operatingModel: {
@@ -148,14 +148,14 @@ export const companyPageCopy = {
     pillars: operatingPillars,
   },
   product: {
-    eyebrow: "Our product",
+    eyebrow: "Our products",
     title: "Rwaq Meet",
     description:
       "An events and community platform in Egypt. People use it to explore events, book tickets and join communities. Hosts use it to publish events and manage attendance.",
     ownershipStatement: "Developed, owned and operated by Rwaq Falak.",
     primaryCta: {
       label: "Explore Rwaq Meet",
-      href: "/products",
+      href: "/products#how-it-works",
     },
     secondaryLink: {
       label: "Visit Rwaq Meet",

@@ -63,7 +63,7 @@ export function Footer() {
                 </ul>
               </nav>
 
-              <nav aria-label="Rwaq Meet links">
+              <nav aria-label="Product links">
                 <h2 className="section-eyebrow mb-4">
                   {companyCopy.footer.productHeading}
                 </h2>

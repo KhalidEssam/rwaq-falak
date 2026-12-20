@@ -96,8 +96,15 @@ export const footerProductLinks: NavItem[] = [
     available: true,
   },
   {
+    id: "kdeck",
+    label: "Visit KDeck",
+    href: siteConfig.kdeckUrl,
+    external: true,
+    available: true,
+  },
+  {
     id: "rwaq-meet-support",
-    label: "Product support",
+    label: "Rwaq Meet support",
     href: siteConfig.productSupportUrl,
     external: true,
     available: true,

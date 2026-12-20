@@ -13,16 +13,8 @@ export function ProductHero() {
       description={hero.description}
       headingId="products-hero-heading"
     >
-      <p className="inline-flex items-center gap-2.5 text-[0.9375rem] font-medium text-[var(--color-ink)]">
-        <span
-          aria-hidden="true"
-          className="h-2 w-2 rounded-full bg-[var(--color-iris)] shrink-0"
-        />
-        <span>{hero.ownershipStatement}</span>
-      </p>
-
-      <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-3.5">
-        <Button href={hero.primaryCta.href} variant="primary" external>
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-3.5">
+        <Button href={hero.primaryCta.href} variant="primary">
           {hero.primaryCta.label}
         </Button>
         <Button href={hero.secondaryCta.href} variant="secondary">

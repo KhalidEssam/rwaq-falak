@@ -208,6 +208,7 @@ test("Worker serves the production routes, social assets and discovery files", a
     if (url.origin !== baseURL) {
       expect(
         url.origin === "https://rwaq-meet.com" ||
+          href === siteConfig.kdeckUrl ||
           href === siteConfig.bookingUrl ||
           (withContact && href === "mailto:info@rwaq.app"),
         href
@@ -254,6 +255,44 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   }
 }
+
+test("KDeck is an owned product with an interactive preview and direct links", async ({ page }) => {
+  for (const route of ["/", "/products", "/company"]) {
+    await openPage(page, route);
+    await expect(page.locator("footer")).toContainText("owns and operates Rwaq Meet and KDeck");
+    for (const region of ["main", "footer"]) {
+      const link = page.locator(region).getByRole("link", { name: /^Visit KDeck/ });
+      await expect(link).toHaveAttribute("href", "https://kdeck.rwaq.app/");
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+    }
+    if (route === "/company") continue;
+    const section = page.locator("#kdeck");
+    if (route === "/products") {
+      await page.getByRole("link", {name:"Explore KDeck"}).click();
+      await expect(page).toHaveURL(/\/products#kdeck$/);
+      await expect(section).toBeInViewport();
+      await expect.poll(() => page.evaluate(() => {
+        const label = document.querySelector("#kdeck .section-eyebrow")!;
+        return label.getBoundingClientRect().top - document.querySelector("header")!.getBoundingClientRect().bottom;
+      })).toBeGreaterThanOrEqual(0);
+      if (process.env.CAPTURE_KDECK) {
+        await page.screenshot({path:test.info().outputPath("kdeck-anchor.png")});
+      }
+    }
+    await expect(section).toContainText("Developed, owned and operated by Rwaq Falak.");
+    for (const mode of ["Editing", "Coding", "Streaming"]) {
+      const option = section.getByRole("button", { name: mode });
+      await option.click();
+      await expect(option).toHaveAttribute("aria-pressed", "true");
+      await expect(section.getByRole("img")).toHaveAccessibleName(new RegExp(mode + " controls"));
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (process.env.CAPTURE_KDECK && route === "/products") {
+      await section.screenshot({path:test.info().outputPath("kdeck.png")});
+    }
+  }
+});
 
 test("The homepage offers a 15-minute meeting and keeps the product link", async ({ page }) => {
   await mockCalendar(page);

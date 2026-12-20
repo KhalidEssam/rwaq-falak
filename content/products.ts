@@ -4,28 +4,39 @@ export const productsCopy = {
   metadata: {
     title: "Products",
     description:
-      "Rwaq Meet is an events and community platform in Egypt for discovering events, booking tickets and joining communities. Developed, owned and operated by Rwaq Falak.",
+      "Explore KDeck, a phone control deck for your computer, and Rwaq Meet, an events and community platform in Egypt. Rwaq Falak owns and operates both products.",
   },
   hero: {
     eyebrow: "Our products",
-    headingPrimary: "Rwaq Meet.",
-    headingSecondary: "Events and communities in Egypt.",
+    headingPrimary: "Products we own",
+    headingSecondary: "and operate.",
     description:
-      "Rwaq Meet brings event discovery, ticket booking and community participation together in one platform for attendees, hosts and organizers.",
-    ownershipStatement: "Developed, owned and operated by Rwaq Falak.",
+      "Control your computer from your phone with KDeck, or find events and communities across Egypt with Rwaq Meet.",
     primaryCta: {
-      label: "Visit Rwaq Meet",
-      href: siteConfig.productUrl,
+      label: "Explore KDeck",
+      href: "#kdeck",
     },
     secondaryCta: {
-      label: "Explore how it works",
+      label: "Explore Rwaq Meet",
       href: "#how-it-works",
     },
   },
+  kdeck: {
+    id: "kdeck",
+    name: "KDeck",
+    headingPrimary: "Control your desktop",
+    headingSecondary: "from your phone.",
+    description:
+      "Build a deck of shortcuts for your computer. Tap a tile on your phone to launch an app, mute your mic or run a sequence of commands without switching windows.",
+    summary:
+      "A mobile control deck for Windows and macOS. Pair your phone over Wi-Fi and customize tiles for shortcuts, app launches and audio controls.",
+    ownershipStatement: "Developed, owned and operated by Rwaq Falak.",
+    link: { label: "Visit KDeck", href: siteConfig.kdeckUrl },
+  },
   presentation: {
     id: "how-it-works",
-    eyebrow: "How it works",
-    headingPrimary: "One platform,",
+    eyebrow: "Rwaq Meet",
+    headingPrimary: "Events in Egypt,",
     headingSecondary: "from discovery to the door.",
     description:
       "Rwaq Meet connects the people who attend events with the people who organize them, and keeps communities in touch between events.",
@@ -100,11 +111,11 @@ export const productsCopy = {
   },
   technology: {
     id: "product-technology",
-    eyebrow: "Behind the product",
+    eyebrow: "Behind our products",
     headingPrimary: "Built and run",
     headingSecondary: "by Rwaq Falak.",
     description:
-      "Rwaq Falak develops Rwaq Meet for the web and mobile and maintains the software and infrastructure behind the platform.",
+      "We maintain the desktop and mobile apps that work together in KDeck and the web and mobile platforms that power Rwaq Meet.",
     link: {
       label: "See where our software runs",
       href: "/#cloud-partners",

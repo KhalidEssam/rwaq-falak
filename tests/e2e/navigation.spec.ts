@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { siteConfig } from "../../content/site-config";
 
 const PUBLISHED_ROUTES = ["/", "/products", "/portfolio", "/company"] as const;
 
@@ -76,7 +77,9 @@ test.describe("navigation and HTTP routes", () => {
         } else {
           const url = new URL(href);
           expect(
-            url.hostname === "rwaq-meet.com" ||
+            href === "https://kdeck.rwaq.app/" ||
+              href === siteConfig.bookingUrl ||
+              url.hostname === "rwaq-meet.com" ||
               url.hostname.endsWith(".rwaq-meet.com")
           ).toBe(true);
         }
