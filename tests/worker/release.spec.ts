@@ -98,6 +98,10 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
       expect(page.headers()["content-type"]).toContain("text/html");
       expect(page.headers()["cache-control"]).toContain("no-transform");
       const html = await page.text();
+      if (path === "/") {
+        const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+        expect(head).toContain('<meta name="facebook-domain-verification" content="iazd3zapiu1gh3nzzfnbs2mj74qwnq"');
+      }
       const url = path === "/" ? domain : domain + path;
       expect(html.includes(buildId), `build ID on ${path}`).toBe(true);
       expect(html).toContain(`<link rel="canonical" href="${url}"`);
