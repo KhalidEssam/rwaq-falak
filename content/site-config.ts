@@ -22,6 +22,7 @@ export interface SiteConfig {
   bookingUrl: string;
   productUrl: string;
   kdeckUrl: string;
+  kdeckStoreUrl: string;
   productSupportUrl: string;
   productPrivacyUrl: string;
   productTermsUrl: string;
@@ -47,6 +48,7 @@ export const siteConfig: SiteConfig = {
     "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3YI6IHyPqmaLnVlgjFQ47-PzARpOY771jZll6FemnzIc0untYkA5QLm4bxnM0ZFIJ-RKfzN_m7",
   productUrl: "https://rwaq-meet.com/",
   kdeckUrl: "https://kdeck.rwaq.app/",
+  kdeckStoreUrl: "https://apps.microsoft.com/detail/9mx3tgmfxkw7",
   productSupportUrl: "https://rwaq-meet.com/support",
   productPrivacyUrl: "https://rwaq-meet.com/privacy",
   productTermsUrl: "https://rwaq-meet.com/terms",

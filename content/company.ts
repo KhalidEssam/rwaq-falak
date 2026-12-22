@@ -137,7 +137,7 @@ export const companyPageCopy = {
     headingPrimary: "Software with",
     headingSecondary: "long-term ownership.",
     paragraphs: [
-      "Rwaq Meet connects people with events and communities across Egypt. KDeck puts desktop shortcuts and audio controls on a phone.",
+      "Rwaq Meet connects people with events and communities across Egypt. KDeck lets you see and control your Windows PC from an Android phone.",
       "We decide how each product develops, build the changes and maintain the systems it runs on.",
     ],
   },

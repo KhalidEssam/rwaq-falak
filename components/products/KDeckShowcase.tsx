@@ -28,9 +28,17 @@ export function KDeckShowcase() {
             />
             {kdeck.ownershipStatement}
           </p>
-          <Button href={kdeck.link.href} external className="mt-8">
-            {kdeck.link.label}
-          </Button>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button href={kdeck.link.href} external size="compact">
+              {kdeck.link.label}
+            </Button>
+            <Button href={kdeck.store.href} external variant="secondary" size="compact">
+              {kdeck.store.label}
+            </Button>
+          </div>
+          <p className="mt-4 text-sm leading-relaxed text-brand-body">
+            KDeck Agent for Windows is available now. {kdeck.availability}
+          </p>
         </div>
         <KDeckPreview />
       </Container>

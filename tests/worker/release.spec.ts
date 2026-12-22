@@ -209,6 +209,7 @@ test("Worker serves the production routes, social assets and discovery files", a
       expect(
         url.origin === "https://rwaq-meet.com" ||
           href === siteConfig.kdeckUrl ||
+          href === siteConfig.kdeckStoreUrl ||
           href === siteConfig.bookingUrl ||
           (withContact && href === "mailto:info@rwaq.app"),
         href
@@ -281,12 +282,31 @@ test("KDeck is an owned product with an interactive preview and direct links", a
       }
     }
     await expect(section).toContainText("Developed, owned and operated by Rwaq Falak.");
+    await expect(section).toContainText("WebRTC");
+    await expect(section).toContainText("internal testing on Google Play");
+    const store = section.getByRole("link", { name: /^Microsoft Store/ });
+    await expect(store).toHaveAttribute("href", "https://apps.microsoft.com/detail/9mx3tgmfxkw7");
+    await expect(store).toHaveAttribute("rel", /noopener/);
+    await expect(section.getByRole("button", { name: "Live" })).toHaveAttribute("aria-pressed", "true");
+    await expect(section).toContainText("automatically follows the cursor");
+    for (const screen of ["Home", "Live", "Deck"]) {
+      const control = section.getByRole("button", { name: screen, exact: true });
+      await control.click();
+      await expect(control).toHaveAttribute("aria-pressed", "true");
+      if (screen !== "Deck") {
+        await expect(section.getByRole("img")).toHaveAccessibleName(new RegExp(screen));
+        await section.locator("img").evaluateAll(images =>
+          Promise.all(images.map(image => (image as HTMLImageElement).decode()))
+        );
+      }
+    }
     for (const mode of ["Editing", "Coding", "Streaming"]) {
       const option = section.getByRole("button", { name: mode });
       await option.click();
       await expect(option).toHaveAttribute("aria-pressed", "true");
       await expect(section.getByRole("img")).toHaveAccessibleName(new RegExp(mode + " controls"));
     }
+    await section.getByRole("button", { name: "Live" }).click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (process.env.CAPTURE_KDECK && route === "/products") {
       await section.screenshot({path:test.info().outputPath("kdeck.png")});

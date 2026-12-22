@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 // Phone illustration and presets adapted from KDeck's web app (components/deck-art.tsx).
 // Each preset uses the same hardware, but swaps the keys and their legends.
@@ -212,30 +213,68 @@ function DeckArt({ preset }: { preset: Preset }) {
   );
 }
 
+const screens = ["Home", "Live", "Deck"] as const;
+type Screen = (typeof screens)[number];
+const hints = {
+  Home: "Tap to click, hold to drag or scroll with two fingers. Control playback and volume from the same screen.",
+  Live: "Tap a window or pinch to zoom. KDeck detects your displays and automatically follows the cursor between monitors.",
+};
+const toggleClass =
+  "min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold text-brand-body transition-colors hover:bg-brand-lilac aria-pressed:bg-brand-ink aria-pressed:text-brand-white sm:px-5 sm:text-base";
+
 export function KDeckPreview() {
+  const [screen, setScreen] = useState<Screen>("Live");
   const [preset, setPreset] = useState<Preset>("Streaming");
-  const description = presets[preset].map(([, label]) => label).join(", ");
+  const description = screen === "Deck"
+    ? preset + " controls for " + presets[preset].map(([, label]) => label).join(", ")
+    : screen === "Live"
+      ? "Live screen sharing with the Windows desktop mirrored on Android"
+      : "Home trackpad, mouse buttons and playback controls on Android";
   return (
     <figure className="mx-auto w-full max-w-[36rem]">
       <div
         role="img"
-        aria-label={`KDeck on a phone showing ${preset} controls for ${description}`}
-        className="aspect-[800/580] rounded-[var(--radius-lg)] bg-[radial-gradient(ellipse_at_center,var(--color-lilac-wash),transparent_69%)]"
+        aria-label={`KDeck preview showing ${description}`}
+        className="relative aspect-[800/580] rounded-[var(--radius-lg)] bg-[radial-gradient(ellipse_at_center,var(--color-lilac-wash),transparent_69%)]"
       >
-        <DeckArt preset={preset} />
+        {screen === "Deck" ? (
+          <DeckArt preset={preset} />
+        ) : (
+          <>
+            {/* Illustrations from the KDeck web tour in product-art.tsx. */}
+            <Image src="/brand/kdeck-monitor.webp" alt="" width={1240} height={880}
+              unoptimized className="absolute top-[3%] left-0 w-[84%] drop-shadow-lg" />
+            <Image src={screen === "Live" ? "/brand/kdeck-live.webp" : "/brand/kdeck-home.webp"}
+              alt="" width={400} height={792} unoptimized
+              className="absolute right-[4%] bottom-[2%] w-[30%] rotate-[7deg] drop-shadow-xl" />
+          </>
+        )}
       </div>
-      <figcaption className="mt-4 flex flex-wrap justify-center gap-1 sm:gap-2">
-        {(Object.keys(presets) as Preset[]).map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={name === preset}
-            onClick={() => setPreset(name)}
-            className="min-h-11 cursor-pointer rounded-full px-3 text-sm font-semibold text-brand-body transition-colors hover:bg-brand-lilac aria-pressed:bg-brand-ink aria-pressed:text-brand-white sm:px-5 sm:text-base"
-          >
-            {name}
-          </button>
-        ))}
+      <figcaption className="mt-5 text-center">
+        <div role="group" aria-label="Preview a KDeck screen" className="flex justify-center gap-2">
+          {screens.map((name) => (
+            <button key={name} type="button" className={toggleClass}
+              aria-pressed={screen === name} onClick={() => setScreen(name)}>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 min-h-16" aria-live="polite">
+          {screen === "Deck" ? (
+            <div role="group" aria-label="Shortcut presets" className="flex flex-wrap justify-center">
+              {(Object.keys(presets) as Preset[]).map((name) => (
+                <button key={name} type="button" className={toggleClass}
+                  aria-pressed={name === preset} onClick={() => setPreset(name)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="mx-auto max-w-[28rem] text-[0.9375rem] leading-relaxed text-brand-body">
+              {hints[screen]}
+            </p>
+          )}
+        </div>
       </figcaption>
     </figure>
   );

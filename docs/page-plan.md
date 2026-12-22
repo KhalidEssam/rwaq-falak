@@ -67,7 +67,7 @@ Use a static two-column composition. On mobile, place the introduction above the
 
 ## Products
 
-1. **Product introduction.** Offer direct jumps to KDeck at `#kdeck` and Rwaq Meet at `#how-it-works`. The KDeck section shows a phone with selectable Streaming, Editing and Coding presets adapted from the KDeck web project. Keep setup and licensing on [KDeck](https://kdeck.rwaq.app/). The following sections cover Rwaq Meet.
+1. **Product introduction.** Offer direct jumps to KDeck at `#kdeck` and Rwaq Meet at `#how-it-works`. KDeck opens on Live with the Windows desktop mirrored on Android. Home shows the trackpad and Deck offers Streaming, Editing and Coding presets. Link to the Windows agent on the Microsoft Store and identify Android as invitation-only during internal testing. Keep setup and licensing on [KDeck](https://kdeck.rwaq.app/). The following sections cover Rwaq Meet.
 2. **For attendees.** “From finding an event to walking in.” Show three captioned steps in sequence — discover an activity, reserve a place, present the ticket. Use one clear screenshot at a time. Avoid mock prices and simulated live counts.
 3. **For organizers.** “Run an event from one place.” Explain publishing a listing, managing ticket availability and checking people in. Use an approved organizer view or concise text.
 4. **Communities.** “Stay in touch after the event.” Explain joining a group and discovering what it hosts next.

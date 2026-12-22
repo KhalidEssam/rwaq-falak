@@ -4,7 +4,7 @@ export const productsCopy = {
   metadata: {
     title: "Products",
     description:
-      "Explore KDeck, a phone control deck for your computer, and Rwaq Meet, an events and community platform in Egypt. Rwaq Falak owns and operates both products.",
+      "Explore KDeck, our Android remote for Windows with live screen sharing, and Rwaq Meet, our events and community platform in Egypt.",
   },
   hero: {
     eyebrow: "Our products",
@@ -24,14 +24,16 @@ export const productsCopy = {
   kdeck: {
     id: "kdeck",
     name: "KDeck",
-    headingPrimary: "Control your desktop",
-    headingSecondary: "from your phone.",
+    headingPrimary: "Your Windows PC,",
+    headingSecondary: "on your phone.",
     description:
-      "Build a deck of shortcuts for your computer. Tap a tile on your phone to launch an app, mute your mic or run a sequence of commands without switching windows.",
+      "Use your Android phone as a trackpad or build a deck of shortcuts. With a desktop license, stream your screen over WebRTC and control it in real time. Pair on Wi-Fi first, then enable remote access to connect over mobile data or another network.",
     summary:
-      "A mobile control deck for Windows and macOS. Pair your phone over Wi-Fi and customize tiles for shortcuts, app launches and audio controls.",
+      "KDeck turns an Android phone into a remote for Windows. Use the trackpad on Wi-Fi or, with a desktop license, see and control your PC from another network. The Windows agent is on the Microsoft Store. Android is in invitation-only testing on Google Play.",
     ownershipStatement: "Developed, owned and operated by Rwaq Falak.",
     link: { label: "Visit KDeck", href: siteConfig.kdeckUrl },
+    store: { label: "Microsoft Store", href: siteConfig.kdeckStoreUrl },
+    availability: "Android is in internal testing on Google Play by invitation only.",
   },
   presentation: {
     id: "how-it-works",
