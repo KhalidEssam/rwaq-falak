@@ -24,10 +24,10 @@ export const productsCopy = {
   kdeck: {
     id: "kdeck",
     name: "KDeck",
-    headingPrimary: "Your Windows PC,",
-    headingSecondary: "on your phone.",
+    headingPrimary: "Your PC",
+    headingSecondary: "in your pocket.",
     description:
-      "Use your Android phone as a trackpad or build a deck of shortcuts. With a desktop license, stream your screen over WebRTC and control it in real time. Pair on Wi-Fi first, then enable remote access to connect over mobile data or another network.",
+      "Use your Android phone as a trackpad for Windows. With a desktop license, build a deck of shortcuts or stream your screen over WebRTC and control it in real time. Pair on Wi-Fi first, then enable remote access to connect over mobile data or another network.",
     summary:
       "KDeck turns an Android phone into a remote for Windows. Use the trackpad on Wi-Fi or, with a desktop license, see and control your PC from another network. The Windows agent is on the Microsoft Store. Android is in invitation-only testing on Google Play.",
     ownershipStatement: "Developed, owned and operated by Rwaq Falak.",

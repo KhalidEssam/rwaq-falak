@@ -85,7 +85,8 @@ test.describe("technology slider", () => {
     ).toContain("linear-gradient");
     const start = await position();
     await expect.poll(position).toBeLessThan(start - 6);
-    await expect(page.locator('[aria-live="polite"]')).toBeEmpty();
+    const slider = page.getByRole("region", { name: "Our tech stack" });
+    await expect(slider.locator('[aria-live="polite"]')).toBeEmpty();
     if (process.env.CAPTURE_TECH) {
       await page
         .getByRole("region", { name: "Our tech stack" })
@@ -182,7 +183,9 @@ test.describe("technology slider", () => {
     const list = page.locator("[data-slider-track]");
     const prevBtn = page.locator('button[aria-label="Previous tools"]');
     const nextBtn = page.locator('button[aria-label="Next tools"]');
-    const liveRegion = page.locator('[aria-live="polite"]');
+    const liveRegion = page
+      .getByRole("region", { name: "Our tech stack" })
+      .locator('[aria-live="polite"]');
 
     const slot = await list.evaluate((el) => el.clientWidth / 6);
 
@@ -246,8 +249,7 @@ test.describe("technology slider", () => {
     await page.waitForTimeout(360);
 
     // Single live-region mutation per action
-    await page.evaluate(() => {
-      const region = document.querySelector('[aria-live="polite"]')!;
+    await liveRegion.evaluate((region) => {
       (window as unknown as { __liveMutations: number }).__liveMutations = 0;
       const obs = new MutationObserver(() => {
         (window as unknown as { __liveMutations: number }).__liveMutations += 1;

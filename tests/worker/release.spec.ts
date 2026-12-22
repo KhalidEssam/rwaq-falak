@@ -282,6 +282,7 @@ test("KDeck is an owned product with an interactive preview and direct links", a
       }
     }
     await expect(section).toContainText("Developed, owned and operated by Rwaq Falak.");
+    await expect(section.getByRole("heading", { name: "Your PC in your pocket." })).toBeVisible();
     await expect(section).toContainText("WebRTC");
     await expect(section).toContainText("internal testing on Google Play");
     const store = section.getByRole("link", { name: /^Microsoft Store/ });
@@ -411,7 +412,8 @@ test("keyboard focus, slider wrap, deep links and browser history", async ({ pag
   const track = page.locator("[data-slider-track]");
   await page.getByRole("button", { name: "Previous tools" }).press("Enter");
   await expect.poll(() => track.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(2);
-  await expect(page.locator('[aria-live="polite"]')).toContainText("through Sentry");
+  const slider = page.getByRole("region", { name: "Our tech stack" });
+  await expect(slider.locator('[aria-live="polite"]')).toContainText("through Sentry");
   await page.getByRole("button", { name: "Next tools" }).press("Enter");
   await expect.poll(() => track.evaluate(el => el.scrollLeft)).toBe(0);
   await openPage(page, "/products#how-it-works");
