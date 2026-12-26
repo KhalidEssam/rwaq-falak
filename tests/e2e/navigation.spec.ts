@@ -78,6 +78,7 @@ test.describe("navigation and HTTP routes", () => {
           const url = new URL(href);
           expect(
             href === "https://kdeck.rwaq.app/" ||
+              href === siteConfig.youtaUrl ||
               href === siteConfig.kdeckStoreUrl ||
               href === siteConfig.bookingUrl ||
               url.hostname === "rwaq-meet.com" ||

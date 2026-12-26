@@ -25,6 +25,8 @@ export const technologies: TechnologyItem[] = [
   { id: "redis", name: "Redis" },
   { id: "neon", name: "Neon" },
   { id: "maplibre", name: "MapLibre" },
+  { id: "threejs", name: "Three.js" },
+  { id: "webgl", name: "WebGL" },
   { id: "zod", name: "Zod" },
   { id: "resend", name: "Resend" },
   { id: "playwright", name: "Playwright" },

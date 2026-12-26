@@ -3,6 +3,7 @@ import { PublishedLinks } from "@/components/PublishedLinks";
 
 export const dynamic = "force-dynamic";
 import { ProductHero } from "@/components/products/ProductHero";
+import { YoutaShowcase } from "@/components/products/YoutaShowcase";
 import { KDeckShowcase } from "@/components/products/KDeckShowcase";
 import { ProductPresentation } from "@/components/products/ProductPresentation";
 import { AttendeeJourney } from "@/components/products/AttendeeJourney";
@@ -24,6 +25,7 @@ export default function ProductsPage() {
     <>
       <ProductHero />
       <KDeckShowcase />
+      <YoutaShowcase />
       <ProductPresentation />
       <AttendeeJourney />
       <OrganizerOverview />

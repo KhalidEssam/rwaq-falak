@@ -14,7 +14,7 @@ interface CompanyProductProps {
 
 export function CompanyProduct({ media }: CompanyProductProps) {
   const { product } = companyPageCopy;
-  const { kdeck } = productsCopy;
+  const { kdeck, youta } = productsCopy;
   const products = [
     product,
     {
@@ -23,6 +23,13 @@ export function CompanyProduct({ media }: CompanyProductProps) {
       ownershipStatement: kdeck.ownershipStatement,
       primaryCta: { label: "Explore KDeck", href: "/products#kdeck" },
       secondaryLink: kdeck.link,
+    },
+    {
+      title: youta.name,
+      description: youta.summary,
+      ownershipStatement: youta.ownershipStatement,
+      primaryCta: { label: youta.explore.label, href: "/products" + youta.explore.href },
+      secondaryLink: youta.link,
     },
   ];
 

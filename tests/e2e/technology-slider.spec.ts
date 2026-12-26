@@ -13,6 +13,8 @@ const EXPECTED_TOOLS = [
   "Redis",
   "Neon",
   "MapLibre",
+  "Three.js",
+  "WebGL",
   "Zod",
   "Resend",
   "Playwright",
@@ -109,7 +111,7 @@ test.describe("technology slider", () => {
     await track.evaluate((el) => {
       const animation = el.getAnimations()[0]!;
       animation.currentTime =
-        (Number(animation.effect!.getTiming().duration) * 15) / 16;
+        (Number(animation.effect!.getTiming().duration) * 17) / 18;
     });
     await pause.click();
     await expect
@@ -204,7 +206,7 @@ test.describe("technology slider", () => {
     await page.waitForTimeout(360);
     expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
     await expect(liveRegion).toHaveText(
-      "Showing tools 1 to 6 of 16: Next.js through Tailwind CSS",
+      "Showing tools 1 to 6 of 18: Next.js through Tailwind CSS",
     );
 
     // Wrap backward from the start
@@ -216,7 +218,7 @@ test.describe("technology slider", () => {
       ),
     ).toBeLessThanOrEqual(2);
     await expect(liveRegion).toHaveText(
-      "Showing tools 11 to 16 of 16: Neon through Sentry",
+      "Showing tools 13 to 18 of 18: Three.js through Sentry",
     );
 
     // Keyboard Enter & Space on buttons
@@ -287,7 +289,7 @@ test.describe("technology slider", () => {
       Math.abs((await list.evaluate((el) => el.scrollLeft)) - Math.round(slot)),
     ).toBeLessThanOrEqual(2);
     await expect(liveRegion).toHaveText(
-      "Showing tools 2 to 7 of 16: React through React Native",
+      "Showing tools 2 to 7 of 18: React through React Native",
     );
 
     // Scroll snap restored cleanly
@@ -310,26 +312,26 @@ test.describe("technology slider", () => {
     }, slot);
     await page.waitForTimeout(260);
     await expect(liveRegion).toHaveText(
-      "Showing tools 3 to 8 of 16: TypeScript through Expo",
+      "Showing tools 3 to 8 of 18: TypeScript through Expo",
     );
 
     await list.hover();
     await page.mouse.wheel(Math.round(slot), 0);
     await page.waitForTimeout(300);
     await expect(liveRegion).toHaveText(
-      "Showing tools 4 to 9 of 16: NestJS through PostgreSQL",
+      "Showing tools 4 to 9 of 18: NestJS through PostgreSQL",
     );
 
     // Reduced motion moves immediately
     await page.emulateMedia({ reducedMotion: "reduce" });
     await nextBtn.click();
     await expect(liveRegion).toHaveText(
-      "Showing tools 5 to 10 of 16: Node.js through Redis",
+      "Showing tools 5 to 10 of 18: Node.js through Redis",
     );
     for (let i = 4; i <= last; i++) await nextBtn.click();
     expect(await list.evaluate((el) => el.scrollLeft)).toBe(0);
     await expect(liveRegion).toHaveText(
-      "Showing tools 1 to 6 of 16: Next.js through Tailwind CSS",
+      "Showing tools 1 to 6 of 18: Next.js through Tailwind CSS",
     );
 
     // Resize mid-animation from 1440 to 390

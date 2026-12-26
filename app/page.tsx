@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/home/Hero";
 import { ProductShowcase } from "@/components/home/ProductShowcase";
+import { YoutaShowcase } from "@/components/products/YoutaShowcase";
 import { KDeckShowcase } from "@/components/products/KDeckShowcase";
 import { companyCopy } from "@/content/company";
 import { OperatingModel } from "@/components/home/OperatingModel";
@@ -26,6 +27,7 @@ export default function HomePage() {
       <Hero />
       <ProductShowcase />
       <KDeckShowcase />
+      <YoutaShowcase />
       <OperatingModel />
       <CloudPartners />
       <ContactCTA />

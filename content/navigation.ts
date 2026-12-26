@@ -103,6 +103,13 @@ export const footerProductLinks: NavItem[] = [
     available: true,
   },
   {
+    id: "youta",
+    label: "Visit Youta",
+    href: siteConfig.youtaUrl,
+    external: true,
+    available: true,
+  },
+  {
     id: "rwaq-meet-support",
     label: "Rwaq Meet support",
     href: siteConfig.productSupportUrl,

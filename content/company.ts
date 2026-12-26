@@ -12,7 +12,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "01",
     title: "Build",
     summary:
-      "We build web, mobile and desktop apps, from event booking on Rwaq Meet to desktop controls on KDeck.",
+      "We build web, mobile and desktop apps, from booking events on Rwaq Meet to arranging 3D flowers in Youta.",
     practice:
       "For example, the booking journey on Rwaq Meet, from choosing an event to presenting a ticket.",
   },
@@ -20,7 +20,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "02",
     title: "Own",
     summary:
-      "Rwaq Falak owns Rwaq Meet and KDeck. We decide what to build next for each product.",
+      "Rwaq Falak owns Rwaq Meet, KDeck and Youta. We decide what to build next for each product.",
     practice:
       "That includes deciding how the platform develops and which improvements come next.",
   },
@@ -28,7 +28,7 @@ export const operatingPillars: OperatingPillar[] = [
     index: "03",
     title: "Operate",
     summary:
-      "We operate both products and maintain the software and infrastructure behind them.",
+      "We operate all three products and maintain the software and infrastructure behind them.",
     practice: "That work continues after each release.",
   },
 ];
@@ -37,13 +37,13 @@ export const companyCopy = {
   metadata: {
     title: "Rwaq Falak — We Build and Operate Software Products",
     description:
-      "Rwaq Falak builds websites and apps for clients. We own and operate Rwaq Meet for events in Egypt and KDeck for controlling your desktop from your phone.",
+      "Rwaq Falak builds websites and apps for clients. We own and operate Rwaq Meet, KDeck and Youta, a 3D bouquet studio.",
   },
   hero: {
     headingPrimary: "We build software.",
     headingSecondary: "We run it, too.",
     description:
-      "Rwaq Falak builds websites and apps for clients and runs Rwaq Meet and KDeck. Tell us about your project in a 15-minute call.",
+      "Rwaq Falak builds websites and apps for clients and runs Rwaq Meet, KDeck and Youta. Tell us about your project in a 15-minute call.",
     primaryCta: {
       label: "Book a meeting session",
       href: "/book-a-meeting",
@@ -109,7 +109,7 @@ export const companyCopy = {
     supportHref: siteConfig.productSupportUrl,
   },
   footer: {
-    ownershipStatement: "Rwaq Falak owns and operates Rwaq Meet and KDeck.",
+    ownershipStatement: "Rwaq Falak owns and operates Rwaq Meet, KDeck and Youta.",
     companyHeading: "Company",
     productHeading: "Products",
   },
@@ -119,12 +119,12 @@ export const companyPageCopy = {
   metadata: {
     title: "Company",
     description:
-      "Meet Rwaq Falak, the company that develops, owns and operates Rwaq Meet and KDeck.",
+      "Meet Rwaq Falak, the company that develops, owns and operates Rwaq Meet, KDeck and Youta.",
   },
   hero: {
     eyebrow: "Our company",
     headingPrimary: "The company behind",
-    headingSecondary: "Rwaq Meet and KDeck.",
+    headingSecondary: "Rwaq Meet, KDeck and Youta.",
     description:
       "Rwaq Falak is a digital venture company. We develop, own and operate software products for the web, phones and desktop computers.",
     primaryCta: {
@@ -137,7 +137,7 @@ export const companyPageCopy = {
     headingPrimary: "Software with",
     headingSecondary: "long-term ownership.",
     paragraphs: [
-      "Rwaq Meet connects people with events and communities across Egypt. KDeck lets you see and control your Windows PC from an Android phone.",
+      "Rwaq Meet connects people with events and communities across Egypt. KDeck lets you see and control your Windows PC from an Android phone. With Youta, you can arrange flowers in 3D and send a personal gift.",
       "We decide how each product develops, build the changes and maintain the systems it runs on.",
     ],
   },

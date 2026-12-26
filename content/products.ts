@@ -4,14 +4,14 @@ export const productsCopy = {
   metadata: {
     title: "Products",
     description:
-      "Explore KDeck, our Android remote for Windows with live screen sharing, and Rwaq Meet, our events and community platform in Egypt.",
+      "Explore Rwaq Falak’s products. Control a PC with KDeck, create a 3D bouquet with Youta or discover events across Egypt with Rwaq Meet.",
   },
   hero: {
     eyebrow: "Our products",
     headingPrimary: "Products we own",
     headingSecondary: "and operate.",
     description:
-      "Control your computer from your phone with KDeck, or find events and communities across Egypt with Rwaq Meet.",
+      "Control your PC with KDeck, send a 3D bouquet with Youta or find events and communities across Egypt with Rwaq Meet.",
     primaryCta: {
       label: "Explore KDeck",
       href: "#kdeck",
@@ -20,6 +20,19 @@ export const productsCopy = {
       label: "Explore Rwaq Meet",
       href: "#how-it-works",
     },
+  },
+  youta: {
+    id: "youta",
+    name: "Youta",
+    headingPrimary: "Send flowers",
+    headingSecondary: "they can keep.",
+    description:
+      "Arrange flowers in Youta’s 3D studio, add a note and send a link. The person who opens it can unwrap the bouquet and send a flower back. You can also grow a bouquet together, one flower a day, and save it in your shared memory book.",
+    summary:
+      "A 3D bouquet studio for sending personal gifts. Arrange flowers in the browser, share a surprise by link or grow a weekly bouquet together in a private garden.",
+    ownershipStatement: "Developed, owned and operated by Rwaq Falak.",
+    link: { label: "Visit Youta", href: siteConfig.youtaUrl },
+    explore: { label: "Explore Youta", href: "#youta" },
   },
   kdeck: {
     id: "kdeck",
@@ -117,7 +130,7 @@ export const productsCopy = {
     headingPrimary: "Built and run",
     headingSecondary: "by Rwaq Falak.",
     description:
-      "We maintain the desktop and mobile apps that work together in KDeck and the web and mobile platforms that power Rwaq Meet.",
+      "We maintain KDeck’s desktop and mobile apps, Youta’s interactive 3D studio and the web and mobile platforms behind Rwaq Meet.",
     link: {
       label: "See where our software runs",
       href: "/#cloud-partners",

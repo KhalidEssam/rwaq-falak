@@ -9,7 +9,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 | Destination | Purpose | Primary action |
 | --- | --- | --- |
 | Home · `/` | Identify the owner, see its work and understand the technology behind it | Visit Rwaq Meet |
-| Products · `/products` | Explore the two products Rwaq Falak owns and operates | Visit KDeck or Rwaq Meet |
+| Products · `/products` | Explore the three products Rwaq Falak owns and operates | Visit KDeck, Youta or Rwaq Meet |
 | Company · `/company` | Learn how Rwaq Falak develops and operates its products | Get in touch |
 | Contact · `/contact` | Route business and support enquiries correctly | Email Rwaq Falak |
 | Privacy · `/privacy` | Explain the company site's data practices | Contact the responsible team |
@@ -18,7 +18,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 
 **Shared header.** Logo links home. The center capsule contains Home, Products and Company. “Get in touch” opens Contact. Use a single mobile menu with the same order. Mark the current page. Keep the primary product link in the hero visible without opening navigation.
 
-**Shared footer.** Name both owned products and link to [KDeck](https://kdeck.rwaq.app/), [Rwaq Meet](https://rwaq-meet.com/) and [Rwaq Meet support](https://rwaq-meet.com/support). Keep company links, published policies and copyright.
+**Shared footer.** Name all three owned products and link to [Youta](https://youta.rwaq.app/), [KDeck](https://kdeck.rwaq.app/), [Rwaq Meet](https://rwaq-meet.com/) and [Rwaq Meet support](https://rwaq-meet.com/support). Keep company links, published policies and copyright.
 
 **Language.** English is the working preview language. Keep all copy together by page and keep layout direction flexible. Show a language switch only when an equivalent destination is ready. Preserve product URLs in both directions.
 
@@ -26,7 +26,7 @@ Use [OpenShip](https://openship.io/) as the primary UI reference for spacing, he
 
 1. **Hero.** “We build software.” / *“We run it, too.”* Follow with “Rwaq Falak is a digital venture company. We own and operate Rwaq Meet, an events and community platform in Egypt.” Pair [Visit Rwaq Meet](https://rwaq-meet.com/) with **About us** → `/company`.
 2. **Our tech stack.** Show the [slider](#technology-slider) in the soft wash under the two actions. Let the orbit lead to product imagery. [Desktop](brand/home-desktop.png) · [Mobile](brand/home-mobile.png)
-3. **Product showcases.** Present Rwaq Meet with a link to `/products#how-it-works`, then KDeck with its interactive phone preview. Include an ownership statement and direct website link for each.
+3. **Product showcases.** Present Rwaq Meet with a link to `/products#how-it-works`, then KDeck with its interactive phone preview and Youta with its animated bouquet. Let visitors generate another arrangement. Respect reduced motion. Include an ownership statement and direct website link for each.
 4. **How we work.** “What happens after launch?” Explain the ongoing work through one concrete example. “A booking starts online and ends at the door. We build the tools people use to reserve a place and the tools organizers use to check them in.” Link **Meet Rwaq Falak** → `/company`.
 5. **Our cloud partners.** Use the [provider section](#cloud-partners) after the operating example. The first slider answers what we build with. This section explains where the product runs.
 6. **Company enquiries.** “Want to talk about Rwaq Meet or a partnership?” Lead to **Get in touch** → `/contact`. Add a smaller support link for account, ticket and payment issues. If the company inbox is unavailable, omit the business invitation and keep product support in the footer.
@@ -41,7 +41,7 @@ Show these names in order. The categories below are editorial context for the im
 | 4–6 | NestJS · Node.js · Tailwind CSS | Backend services and web styling |
 | 7–8 | React Native · Expo | Mobile application |
 | 9–11 | PostgreSQL · Redis · Neon | Databases and caching |
-| 12–16 | MapLibre · Zod · Resend · Playwright · Sentry | Maps, validation, email, browser testing and error monitoring |
+| 12–18 | MapLibre · Three.js · WebGL · Zod · Resend · Playwright · Sentry | Maps, 3D rendering, validation, email, browser testing and error monitoring |
 
 - Start with Next.js. Fit six names at 1440 px, roughly four at tablet widths and two at 390 px. Allow a single item at narrow widths or high zoom. Adjust spacing for the longest name. Avoid page-wide horizontal overflow.
 - Scroll continuously while visible, with soft fades at both ends. Pause on hover and provide a pause and resume button. Touch, keyboard and arrow controls switch to manual navigation. Advance one item per press and wrap at either end. Keep each name available once to assistive technology and announce the visible range only after a manual change. Disable autoplay for reduced motion.
@@ -67,7 +67,7 @@ Use a static two-column composition. On mobile, place the introduction above the
 
 ## Products
 
-1. **Product introduction.** Offer direct jumps to KDeck at `#kdeck` and Rwaq Meet at `#how-it-works`. KDeck opens on Live with the Windows desktop mirrored on Android. Home shows the trackpad and Deck offers Streaming, Editing and Coding presets. Link to the Windows agent on the Microsoft Store and identify Android as invitation-only during internal testing. Keep setup and licensing on [KDeck](https://kdeck.rwaq.app/). The following sections cover Rwaq Meet.
+1. **Product introduction.** Offer direct jumps to KDeck at `#kdeck`, Youta at `#youta` and Rwaq Meet at `#how-it-works`. KDeck opens on Live with the Windows desktop mirrored on Android. Home shows the trackpad and Deck offers Streaming, Editing and Coding presets. Link to the Windows agent on the Microsoft Store and identify Android as invitation-only during internal testing. Keep setup and licensing on [KDeck](https://kdeck.rwaq.app/). Show the Youta bouquet studio next, with a direct link to the live product. The following sections cover Rwaq Meet.
 2. **For attendees.** “From finding an event to walking in.” Show three captioned steps in sequence — discover an activity, reserve a place, present the ticket. Use one clear screenshot at a time. Avoid mock prices and simulated live counts.
 3. **For organizers.** “Run an event from one place.” Explain publishing a listing, managing ticket availability and checking people in. Use an approved organizer view or concise text.
 4. **Communities.** “Stay in touch after the event.” Explain joining a group and discovering what it hosts next.
@@ -75,7 +75,7 @@ Use a static two-column composition. On mobile, place the introduction above the
 
 ## Company
 
-1. **Identity.** Introduce Rwaq Falak as the company behind Rwaq Meet and KDeck.
+1. **Identity.** Introduce Rwaq Falak as the company behind Rwaq Meet, KDeck and Youta.
 2. **Operating model.** Use three short editorial paragraphs under **Build**, **Own** and **Operate**. Connect each to a tangible Rwaq Meet responsibility, from designing a booking journey to maintaining it after release.
 3. **Our work.** Introduce each product with a link to the matching section on Products and a direct link to its website. Keep the cloud provider list on Home.
 4. **Business contact.** Invite relevant enquiries through Contact. Omit invented founding dates, team profiles, addresses, investment claims and client services.

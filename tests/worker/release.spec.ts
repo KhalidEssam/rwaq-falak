@@ -214,6 +214,7 @@ test("Worker serves the production routes, social assets and discovery files", a
         url.origin === "https://rwaq-meet.com" ||
           href === siteConfig.kdeckUrl ||
           href === siteConfig.kdeckStoreUrl ||
+          href === siteConfig.youtaUrl ||
           href === siteConfig.bookingUrl ||
           (withContact && href === "mailto:info@rwaq.app"),
         href
@@ -261,10 +262,39 @@ async function verifyAssetsAndDiscovery(request: APIRequestContext, assets: Set<
   }
 }
 
+test("Youta opens from each product listing and offers a new bouquet", async ({ page }) => {
+  for (const route of ["/", "/products", "/company"]) {
+    await openPage(page, route);
+    for (const region of ["main", "footer"]) {
+      const visit = page.locator(region).getByRole("link", { name: /^Visit Youta/ });
+      await expect(visit).toHaveAttribute("href", "https://youta.rwaq.app/");
+      await expect(visit).toHaveAttribute("rel", /noopener/);
+    }
+    if (route === "/company") {
+      await expect(page.getByRole("link", { name: "Explore Youta" })).toHaveAttribute("href", "/products#youta");
+      continue;
+    }
+    if (route === "/products") {
+      await page.getByRole("link", { name: "Explore Youta" }).click();
+      await expect(page).toHaveURL(/\/products#youta$/);
+    }
+    const section = page.locator("#youta");
+    await expect(section).toContainText("owned and operated by Rwaq Falak");
+    const art = section.getByRole("img");
+    await expect(art).toBeVisible();
+    const initial = await art.innerHTML();
+    await section.getByRole("button", { name: "New bouquet" }).press("Enter");
+    await expect(section.getByRole("status")).toHaveText("Bouquet 2 generated");
+    expect(await art.innerHTML()).not.toEqual(initial);
+    expect(await art.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test("KDeck is an owned product with an interactive preview and direct links", async ({ page }) => {
   for (const route of ["/", "/products", "/company"]) {
     await openPage(page, route);
-    await expect(page.locator("footer")).toContainText("owns and operates Rwaq Meet and KDeck");
+    await expect(page.locator("footer")).toContainText("owns and operates Rwaq Meet, KDeck and Youta");
     for (const region of ["main", "footer"]) {
       const link = page.locator(region).getByRole("link", { name: /^Visit KDeck/ });
       await expect(link).toHaveAttribute("href", "https://kdeck.rwaq.app/");
