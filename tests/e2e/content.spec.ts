@@ -44,6 +44,13 @@ test.describe("content, providers, and preview SEO controls", () => {
     // Company
     await page.goto("/company");
     await expect(page).toHaveTitle("Company — Rwaq Falak");
+    const owner = page.getByRole("region", { name: "Meet Khaled" });
+    await expect(owner).toContainText("Khaled Esam is the owner of Rwaq Falak");
+    const portfolio = owner.getByRole("link", { name: /View Khaled’s portfolio/ });
+    await expect(portfolio).toHaveAttribute("href", "https://amkhaled.com/");
+    await expect(portfolio).toHaveAttribute("rel", /noopener/);
+    await expect(owner.getByRole("link", { name: "Explore our products" }))
+      .toHaveAttribute("href", "/products");
     await expect(page.locator("main")).toContainText(
       "Developed, owned and operated by Rwaq Falak."
     );

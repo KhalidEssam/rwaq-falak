@@ -119,26 +119,31 @@ export const companyPageCopy = {
   metadata: {
     title: "Company",
     description:
-      "Meet Rwaq Falak, the company that develops, owns and operates Rwaq Meet, KDeck and Youta.",
+      "Meet Khaled Esam, owner of Rwaq Falak, and explore the software products we build and run, including Rwaq Meet, KDeck and Youta.",
   },
   hero: {
     eyebrow: "Our company",
-    headingPrimary: "The company behind",
-    headingSecondary: "Rwaq Meet, KDeck and Youta.",
+    headingPrimary: "Meet",
+    headingSecondary: "Khaled",
     description:
-      "Rwaq Falak is a digital venture company. We develop, own and operate software products for the web, phones and desktop computers.",
+      "Khaled Esam is the owner of Rwaq Falak and a full-stack developer based in Cairo. He founded Rwaq Meet to help people across Egypt find events and join local communities.",
+    portraitAlt: "Khaled coding alongside a waving robot, illustrated for his portfolio.",
     primaryCta: {
+      label: "View Khaled’s portfolio",
+      href: "https://amkhaled.com/",
+    },
+    secondaryCta: {
       label: "Explore our products",
       href: "/products",
     },
   },
   overview: {
     eyebrow: "What we do",
-    headingPrimary: "Software with",
-    headingSecondary: "long-term ownership.",
+    headingPrimary: "The company behind",
+    headingSecondary: "Rwaq Meet, KDeck and Youta.",
     paragraphs: [
       "Rwaq Meet connects people with events and communities across Egypt. KDeck lets you see and control your Windows PC from an Android phone. With Youta, you can arrange flowers in 3D and send a personal gift.",
-      "We decide how each product develops, build the changes and maintain the systems it runs on.",
+      "Rwaq Falak owns and operates all three products. We decide how each one develops, build the changes and maintain the systems it runs on.",
     ],
   },
   operatingModel: {
