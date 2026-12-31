@@ -165,6 +165,12 @@ test("Worker serves the production routes, social assets and discovery files", a
     }
     expect(response?.headers()["cache-control"]).toContain("no-transform");
     await expect(page.locator("h1")).toHaveCount(1);
+    if (route === "/company") {
+      const owner = page.getByRole("region", { name: "Meet Khaled" });
+      await expect(owner.getByRole("link", { name: /View Khaled’s portfolio/ }))
+        .toHaveAttribute("href", "https://amkhaled.com/");
+      await owner.locator("img").evaluate((image: HTMLImageElement) => image.decode());
+    }
     const head = page.locator("head");
     const meta = (name: string) => head.locator(`meta[property="${name}"],meta[name="${name}"]`);
     const expected = new URL(route, domain).href;
@@ -215,6 +221,7 @@ test("Worker serves the production routes, social assets and discovery files", a
           href === siteConfig.kdeckUrl ||
           href === siteConfig.kdeckStoreUrl ||
           href === siteConfig.youtaUrl ||
+          href === siteConfig.ownerPortfolioUrl ||
           href === siteConfig.bookingUrl ||
           (withContact && href === "mailto:info@rwaq.app"),
         href

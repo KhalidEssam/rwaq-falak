@@ -130,7 +130,7 @@ export const companyPageCopy = {
     portraitAlt: "Khaled coding alongside a waving robot, illustrated for his portfolio.",
     primaryCta: {
       label: "View Khaled’s portfolio",
-      href: "https://amkhaled.com/",
+      href: siteConfig.ownerPortfolioUrl,
     },
     secondaryCta: {
       label: "Explore our products",
