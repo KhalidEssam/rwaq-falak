@@ -85,25 +85,33 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
   });
 
   test("site serves the deployed build, metadata and assets", async ({ request }) => {
-    const marker = await request.get("/BUILD_ID", { maxRedirects: 0 });
-    expect(marker.status()).toBe(200);
-    const buildId = (await marker.text()).trim();
-    expect(buildId).toMatch(/^[a-zA-Z0-9_-]+$/);
-    if (process.env.EXPECTED_BUILD_ID) expect(buildId).toBe(process.env.EXPECTED_BUILD_ID);
+    // During a Worker rollout, individual routes can briefly serve the previous build.
+    const rollout = { timeout: 15_000, intervals: [500, 1000, 2000] };
+    let buildId = "";
+    await expect(async () => {
+      const marker = await request.get("/BUILD_ID", { maxRedirects: 0 });
+      expect(marker.status()).toBe(200);
+      buildId = (await marker.text()).trim();
+      expect(buildId).toMatch(/^[a-zA-Z0-9_-]+$/);
+      if (process.env.EXPECTED_BUILD_ID) expect(buildId).toBe(process.env.EXPECTED_BUILD_ID);
+    }).toPass(rollout);
 
     const assets = new Set(brandAssets);
     for (const path of routes) {
-      const page = await request.get(path, { maxRedirects: 0 });
-      expect(page.status(), path).toBe(200);
-      expect(page.headers()["content-type"]).toContain("text/html");
-      expect(page.headers()["cache-control"]).toContain("no-transform");
-      const html = await page.text();
+      let html = "";
+      await expect(async () => {
+        const page = await request.get(path, { maxRedirects: 0 });
+        expect(page.status(), path).toBe(200);
+        expect(page.headers()["content-type"]).toContain("text/html");
+        expect(page.headers()["cache-control"]).toContain("no-transform");
+        html = await page.text();
+        expect(html.includes(buildId), `build ID on ${path}`).toBe(true);
+      }).toPass(rollout);
       if (path === "/") {
         const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
         expect(head).toContain('<meta name="facebook-domain-verification" content="iazd3zapiu1gh3nzzfnbs2mj74qwnq"');
       }
       const url = path === "/" ? domain : domain + path;
-      expect(html.includes(buildId), `build ID on ${path}`).toBe(true);
       expect(html).toContain(`<link rel="canonical" href="${url}"`);
       expect(html).toContain(`<meta property="og:url" content="${url}"`);
       expect(html).toContain(`<meta property="og:image" content="${domain + imagePath}"`);
