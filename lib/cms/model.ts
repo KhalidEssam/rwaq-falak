@@ -20,6 +20,7 @@ export type Details = {
   role?: string;
   website?: string;
   images?: Asset[];
+  logo?: string;
   demo?: string;
 };
 export type Entry = {

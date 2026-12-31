@@ -1,18 +1,8 @@
 import { portfolioLinks } from "@/lib/cms/posts";
+import { projectLogo } from "@/lib/cms/media";
 import { TextLink } from "@/components/ui/TextLink";
 import { ShowcaseSlider } from "./ShowcaseSlider";
 import styles from "./Hero.module.css";
-
-const logos = new Set([
-  "rwaq-meet-mobile",
-  "target-for-engineering",
-  "target-firm",
-  "youta",
-  "rwaq-meet",
-  "kdeck",
-  "zoud-wear",
-  "alnawar",
-]);
 
 const copy = {
   eyebrow: "Clients and products",
@@ -31,11 +21,11 @@ export async function ProjectSlider() {
       <ShowcaseSlider
         kind="project"
         copy={copy}
-        items={projects.map(({ slug, title }) => ({
+        items={projects.map(({ slug, title, logo }) => ({
           id: slug,
           name: title,
           href: `/portfolio/${slug}`,
-          logo: logos.has(slug) ? `/portfolio/logos/${slug}.webp` : undefined,
+          logo: projectLogo(slug, logo),
         }))}
       />
       <div className="mt-6 text-center">

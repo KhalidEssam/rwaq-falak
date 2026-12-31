@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { Upload } from "lucide-react";
 import type { Asset } from "@/lib/cms/model";
 
-async function compress(file: File) {
+async function compress(file: File, logo: boolean) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 12 * 1024 * 1024
@@ -15,7 +15,7 @@ async function compress(file: File) {
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
   try {
-    for (const size of [1800, 1344, 960]) {
+    for (const size of logo ? [256] : [1800, 1344, 960]) {
       const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
       canvas.width = Math.max(1, Math.round(bitmap.width * scale));
       canvas.height = Math.max(1, Math.round(bitmap.height * scale));
@@ -23,7 +23,7 @@ async function compress(file: File) {
         .getContext("2d")!
         .drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise<Blob | null>((ok) =>
-        canvas.toBlob(ok, "image/webp", 0.84),
+        canvas.toBlob(ok, "image/webp", logo ? 0.94 : 0.84),
       );
       if (blob?.type === "image/webp" && blob.size <= 786432) return blob;
     }
@@ -33,17 +33,37 @@ async function compress(file: File) {
   throw Error("Try a smaller image in a browser that supports WebP export.");
 }
 
+export async function uploadImage(file: File, alt: string, logo = false): Promise<Asset> {
+  const body = await compress(file, logo);
+  const res = await fetch("/admin/action", {
+    method: "POST",
+    headers: { "x-image-alt": encodeURIComponent(alt) },
+    body,
+  });
+  if (!res.ok)
+    throw Error(
+      res.status === 401
+        ? "Sign in again before uploading."
+        : "Upload failed. Check the image and retry.",
+    );
+  return { id: (await res.json()).id, alt };
+}
+
 export function Media({
   assets,
   selected,
   change,
+  onUpload,
 }: {
   assets: Asset[];
   selected?: Asset[];
   change?: (assets: Asset[]) => void;
+  onUpload?: (asset: Asset) => void;
 }) {
-  const [items, setItems] = useState(assets);
+  const [added, setAdded] = useState<Asset[]>([]);
+  const items = [...added, ...assets];
   const [file, setFile] = useState<File>();
+  const input = useRef<HTMLInputElement>(null);
   const [alt, setAlt] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -58,23 +78,13 @@ export function Media({
     setBusy(true);
     setError("");
     try {
-      const body = await compress(file);
-      const res = await fetch("/admin/action", {
-        method: "POST",
-        headers: { "x-image-alt": encodeURIComponent(alt.trim()) },
-        body,
-      });
-      if (!res.ok)
-        throw Error(
-          res.status === 401
-            ? "Sign in again before uploading."
-            : "Upload failed. Check the image and retry.",
-        );
-      const asset = { id: (await res.json()).id, alt: alt.trim() };
-      setItems([asset, ...items]);
+      const asset = await uploadImage(file, alt.trim());
+      if (onUpload) onUpload(asset);
+      else setAdded((prev) => [asset, ...prev]);
       toggle(asset);
       setAlt("");
       setFile(undefined);
+      if (input.current) input.current.value = "";
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not upload this image.",
@@ -94,7 +104,7 @@ export function Media({
         <label className="min-w-0 flex-1 basis-52">
           Image
           <input
-            key={items.length}
+            ref={input}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             disabled={busy}
@@ -129,50 +139,64 @@ export function Media({
           {selected.length} selected.
         </p>
       )}
-      <ul className="grid max-h-[32rem] grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-4 overflow-y-auto p-1.5">
-        {items.map((asset) => {
-          const index = selected?.findIndex((a) => a.id === asset.id) ?? -1;
-          const image = (
-            <>
-              <Image
-                unoptimized
-                src={"/media/" + asset.id + "?preview=1"}
-                alt={asset.alt}
-                width={400}
-                height={250}
-                className="aspect-[8/5] w-full rounded-lg bg-brand-surface object-contain"
-              />
-              <span className="block p-2 text-sm wrap-anywhere">
-                {index >= 0 && <strong>{index + 1} · </strong>}
-                {asset.alt}
-              </span>
-            </>
-          );
-          return (
-            <li key={asset.id} className="max-w-sm">
-              {change ? (
-                <button
-                  type="button"
-                  className="w-full cursor-pointer rounded-xl border border-brand-border p-1 text-left aria-pressed:border-brand-iris aria-pressed:bg-brand-lilac"
-                  onClick={() => toggle(asset)}
-                  aria-pressed={index >= 0}
-                  disabled={index < 0 && selected?.length === 8}
-                >
-                  {image}
-                </button>
-              ) : (
-                <a
-                  href={"/media/" + asset.id + "?preview=1"}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  {image}
-                </a>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      <MediaGrid
+        items={items}
+        selected={selected}
+        onSelect={change ? toggle : undefined}
+      />
     </div>
+  );
+}
+
+export function MediaGrid({ items, selected, onSelect }: {
+  items: Asset[];
+  selected?: Asset[];
+  onSelect?: (asset: Asset) => void;
+}) {
+  return (
+    <ul className="grid max-h-[32rem] grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-4 overflow-y-auto p-1.5">
+      {items.map((asset) => {
+        const index = selected?.findIndex((a) => a.id === asset.id) ?? -1;
+        const image = (
+          <>
+            <Image
+              unoptimized
+              src={"/media/" + asset.id + "?preview=1"}
+              alt={asset.alt}
+              width={400}
+              height={250}
+              className="aspect-[8/5] w-full rounded-lg bg-brand-surface object-contain"
+            />
+            <span className="block p-2 text-sm wrap-anywhere">
+              {index >= 0 && <strong>{index + 1} · </strong>}
+              {asset.alt}
+            </span>
+          </>
+        );
+        return (
+          <li key={asset.id} className="max-w-sm">
+            {onSelect ? (
+              <button
+                type="button"
+                className="w-full cursor-pointer rounded-xl border border-brand-border p-1 text-left aria-pressed:border-brand-iris aria-pressed:bg-brand-lilac"
+                onClick={() => onSelect(asset)}
+                aria-pressed={index >= 0}
+                disabled={index < 0 && selected?.length === 8}
+              >
+                {image}
+              </button>
+            ) : (
+              <a
+                href={"/media/" + asset.id + "?preview=1"}
+                target="_blank"
+                rel="noopener"
+              >
+                {image}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

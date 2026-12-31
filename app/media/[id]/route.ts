@@ -20,8 +20,10 @@ export async function GET(
   const [row] = await database()`
     SELECT encode(image,'base64') AS image FROM cms.media WHERE id=${id}
     AND (${preview} OR EXISTS (
-      SELECT 1 FROM cms.posts WHERE published_at IS NOT NULL AND
+      SELECT 1 FROM cms.posts WHERE published_at IS NOT NULL AND (
         published->'images' @> ${JSON.stringify([{ id }])}::jsonb
+        OR (kind='portfolio' AND published->>'logo'=${id})
+      )
     ))
   `;
   if (!row) return missing();

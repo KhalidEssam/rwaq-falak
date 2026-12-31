@@ -112,9 +112,10 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
         const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
         expect(head).toContain('<meta name="facebook-domain-verification" content="iazd3zapiu1gh3nzzfnbs2mj74qwnq"');
         homepageProjects = [...html.matchAll(/href="(\/portfolio\/[a-z0-9-]+)"/g)].map(m => m[1]!);
-        for (const match of html.matchAll(/src="(\/portfolio\/logos\/[a-z0-9-]+\.webp)"/g)) {
+        for (const match of html.matchAll(/src="(\/portfolio\/logos\/[a-z0-9-]+\.webp|\/media\/[a-f0-9-]{36})"/g)) {
           assets.add(match[1]!);
         }
+        expect(html).not.toMatch(/src="\/media\/[^"]+\?preview=/);
       }
       if (path === "/portfolio") {
         const projects = [...html.matchAll(/href="(\/portfolio\/[a-z0-9-]+)"/g)].map(m => m[1]!);

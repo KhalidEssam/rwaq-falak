@@ -60,7 +60,7 @@ export function useSubmit() {
       return;
     const data = new URLSearchParams();
     new FormData(event.currentTarget).forEach((value, key) =>
-      data.set(key, String(value)),
+      data.append(key, String(value)),
     );
     data.set("action", action);
     setError("");

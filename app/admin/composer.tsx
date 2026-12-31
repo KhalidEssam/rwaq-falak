@@ -24,6 +24,7 @@ import {
 import { PublicationBody } from "@/components/Publication";
 import { useDirtyForm, useSubmit } from "./forms";
 import { Media } from "./media";
+import { ProjectLogo } from "./project-logo";
 
 export default function Composer({
   post,
@@ -53,6 +54,9 @@ export default function Composer({
   const [seo, setSeo] = useState(initial?.seo ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [images, setImages] = useState<Asset[]>(initial?.images ?? []);
+  const [library, setLibrary] = useState(assets);
+  const addAsset = (asset: Asset) => setLibrary((items) => [asset, ...items]);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [preview, setPreview] = useState(false);
   const editor = useEditor({
     extensions: [
@@ -138,6 +142,10 @@ export default function Composer({
       ref={form}
       onChange={dirty}
       onSubmit={(event) => {
+        if (uploadingLogo) {
+          event.preventDefault();
+          return;
+        }
         const input = event.currentTarget.elements.namedItem(
           "doc",
         ) as HTMLInputElement;
@@ -291,13 +299,26 @@ export default function Composer({
               <EditorContent editor={editor} />
             </div>
           </div>
+          {kind === "portfolio" && (
+            <ProjectLogo
+              slug={path}
+              title={title}
+              initial={initial?.logo}
+              assets={library}
+              onUpload={addAsset}
+              uploading={uploadingLogo}
+              setUploading={setUploadingLogo}
+              dirty={dirty}
+            />
+          )}
           <details className="studio-panel" open={kind === "portfolio"}>
             <summary>
               Images · {images.length} of 8
               {kind === "portfolio" ? " · cover required to publish" : ""}
             </summary>
             <Media
-              assets={assets}
+              assets={library}
+              onUpload={addAsset}
               selected={images}
               change={(next) => {
                 setImages(next);
@@ -355,14 +376,14 @@ export default function Composer({
         {error}
         {!preview && (
           <div className="flex flex-wrap items-center gap-5">
-            <button className="studio-btn" disabled={busy} value="save">
+            <button className="studio-btn" disabled={busy || uploadingLogo} value="save">
               Save draft
             </button>
             {post && (
               <button
                 className="studio-link"
                 value="publish"
-                disabled={busy || (kind === "portfolio" && !images.length)}
+                disabled={busy || uploadingLogo || (kind === "portfolio" && !images.length)}
               >
                 {post.live ? "Publish changes" : "Publish"}
               </button>
@@ -372,7 +393,7 @@ export default function Composer({
                 className="studio-link"
                 value="withdraw"
                 formNoValidate
-                disabled={busy}
+                disabled={busy || uploadingLogo}
               >
                 Unpublish
               </button>

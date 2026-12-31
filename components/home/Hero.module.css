@@ -130,6 +130,7 @@
 .initial {
   width: clamp(2.875rem, 11cqi, 3.5rem);
   aspect-ratio: 1;
+  object-fit: contain;
   border-radius: 23%;
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import { cache } from "react";
+import { mediaSelection } from "./media";
 import {
   cleanDocument,
   isKind,
@@ -76,11 +77,11 @@ export async function portfolioLinks() {
   if (!process.env.CMS_DATABASE_URL) return [];
   try {
     return (await database(2500)`
-      SELECT slug, published_title AS title
+      SELECT slug, published_title AS title, published->>'logo' AS logo
       FROM cms.posts LEFT JOIN cms.portfolio_layout layout ON kind='portfolio'
       WHERE kind='portfolio' AND published_at IS NOT NULL
       ORDER BY array_position(layout.projects,id), published_at DESC
-    `) as Pick<Publication, "slug" | "title">[];
+    `) as (Pick<Publication, "slug" | "title"> & { logo: string | null })[];
   } catch {
     console.warn("Homepage portfolio links unavailable");
     return [];
@@ -193,18 +194,15 @@ export async function writePost(action: string, data: URLSearchParams) {
     (website && !safeLink(website))
   )
     return null;
-  const ids = data.getAll("image");
-  if (
-    ids.length > 8 ||
-    ids.some((i) => !uuid.test(i)) ||
-    new Set(ids).size !== ids.length
-  )
-    return null;
-  const images = ids.length
+  const selection = mediaSelection(kind, data);
+  if (!selection) return null;
+  const { ids, gallerySize, logo } = selection;
+  const media = ids.length
     ? ((await sql`SELECT id,alt FROM cms.media
     WHERE id=ANY(${ids}::uuid[]) ORDER BY array_position(${ids}::uuid[],id)`) as Asset[])
     : [];
-  if (images.length !== ids.length) return null;
+  if (media.length !== ids.length) return null;
+  const images = media.slice(0, gallerySize);
   const details: Details = {
     doc,
     summary,
@@ -214,12 +212,15 @@ export async function writePost(action: string, data: URLSearchParams) {
     role,
     website,
     images,
+    logo,
   };
   // Keep the server-managed clip across saves. A form cannot attach another project's video.
   if (kind === "portfolio" && id) {
     const [row] =
-      await sql`SELECT draft->>'demo' AS demo FROM cms.posts WHERE id=${id} AND revision=${revision}`;
+      await sql`SELECT draft->>'demo' AS demo, draft->>'logo' AS logo
+        FROM cms.posts WHERE id=${id} AND revision=${revision}`;
     if (row?.demo) details.demo = row.demo;
+    if (!data.has("logo") && row?.logo) details.logo = row.logo;
   }
   const draft = JSON.stringify(details);
   const publish = action === "publish";
