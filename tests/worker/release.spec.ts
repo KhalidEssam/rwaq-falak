@@ -97,6 +97,7 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
     }).toPass(rollout);
 
     const assets = new Set(brandAssets);
+    let homepageProjects: string[] = [];
     for (const path of routes) {
       let html = "";
       await expect(async () => {
@@ -110,6 +111,14 @@ test.describe("Public HTTPS", { tag: "@http" }, () => {
       if (path === "/") {
         const head = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
         expect(head).toContain('<meta name="facebook-domain-verification" content="iazd3zapiu1gh3nzzfnbs2mj74qwnq"');
+        homepageProjects = [...html.matchAll(/href="(\/portfolio\/[a-z0-9-]+)"/g)].map(m => m[1]!);
+        for (const match of html.matchAll(/src="(\/portfolio\/logos\/[a-z0-9-]+\.webp)"/g)) {
+          assets.add(match[1]!);
+        }
+      }
+      if (path === "/portfolio") {
+        const projects = [...html.matchAll(/href="(\/portfolio\/[a-z0-9-]+)"/g)].map(m => m[1]!);
+        expect(homepageProjects).toEqual(projects);
       }
       const url = path === "/" ? domain : domain + path;
       expect(html).toContain(`<link rel="canonical" href="${url}"`);
@@ -458,7 +467,7 @@ test("keyboard focus, slider wrap, deep links and browser history", async ({ pag
     await page.keyboard.press("Escape");
     await expect(open).toBeFocused();
   }
-  const track = page.locator("[data-slider-track]");
+  const track = page.locator("[data-slider-track=tool]");
   await page.getByRole("button", { name: "Previous tools" }).press("Enter");
   await expect.poll(() => track.evaluate(el => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(2);
   const slider = page.getByRole("region", { name: "Our tech stack" });

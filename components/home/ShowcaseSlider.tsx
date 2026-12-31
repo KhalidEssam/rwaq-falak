@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { Container } from "@/components/ui/Container";
-import { technologies, technologySectionCopy } from "@/content/technologies";
+import Image from "next/image";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import styles from "./Hero.module.css";
 
@@ -32,7 +33,46 @@ function setScrollOffset(list: HTMLUListElement, offset: number): void {
   list.scrollLeft = isRtlDirection(list) ? -offset : offset;
 }
 
-export function TechnologySlider() {
+type Slide = { id: string; name: string; href?: string; logo?: string };
+
+function SlideContent({ item, duplicate }: { item: Slide; duplicate?: boolean }) {
+  if (!item.href) return <span className="tech-name">{item.name}</span>;
+  return (
+    <Link
+      href={item.href}
+      prefetch={false}
+      tabIndex={duplicate ? -1 : undefined}
+      className={styles.projectLink}
+    >
+      {item.logo ? (
+        <Image
+          src={item.logo}
+          alt=""
+          width={56}
+          height={56}
+          loading="eager"
+          fetchPriority="low"
+          unoptimized
+        />
+      ) : (
+        <span aria-hidden className={styles.initial}>{item.name.slice(0, 1)}</span>
+      )}
+      <span dir="auto">{item.name}</span>
+    </Link>
+  );
+}
+
+export function ShowcaseSlider({ kind, items, copy }: {
+  kind: "tool" | "project";
+  items: Slide[];
+  copy: {
+    eyebrow: string;
+    previousLabel: string;
+    nextLabel: string;
+    playLabel: string;
+    pauseLabel: string;
+  };
+}) {
   const eyebrowId = useId();
   const listRef = useRef<HTMLUListElement | null>(null);
   const activeIndexRef = useRef(0);
@@ -58,9 +98,10 @@ export function TechnologySlider() {
   const [first, setFirst] = useState(0);
   const firstRef = useRef(0);
   const loop = useRef<Animation | null>(null);
-  const tools = [...technologies.slice(first), ...technologies.slice(0, first)];
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const slides = [...items.slice(first), ...items.slice(0, first)];
 
-  const totalItems = technologies.length;
+  const totalItems = items.length;
   const maxIndex = Math.max(0, totalItems - visibleCount);
   const showControls = maxIndex > 0;
 
@@ -107,26 +148,24 @@ export function TechnologySlider() {
 
       const visible = visibleCountRef.current;
       const endIdx = Math.min(totalItems - 1, index + visible - 1);
-      const firstTool =
-        technologies[(firstRef.current + index) % totalItems]?.name;
-      const lastTool =
-        technologies[(firstRef.current + endIdx) % totalItems]?.name;
+      const firstName = items[(firstRef.current + index) % totalItems]?.name;
+      const lastName = items[(firstRef.current + endIdx) % totalItems]?.name;
 
-      if (!firstTool || !lastTool) {
+      if (!firstName || !lastName) {
         return;
       }
 
       const message =
         index === endIdx
-          ? `Showing tool ${index + 1} of ${totalItems}: ${firstTool}`
-          : `Showing tools ${index + 1} to ${endIdx + 1} of ${totalItems}: ${firstTool} through ${lastTool}`;
+          ? `Showing ${kind} ${index + 1} of ${totalItems}: ${firstName}`
+          : `Showing ${kind}s ${index + 1} to ${endIdx + 1} of ${totalItems}: ${firstName} through ${lastName}`;
 
       if (message !== lastAnnouncementRef.current) {
         lastAnnouncementRef.current = message;
         setAnnouncement(message);
       }
     },
-    [totalItems],
+    [items, kind, totalItems],
   );
 
   const settleFromScroll = useCallback(() => {
@@ -222,7 +261,7 @@ export function TechnologySlider() {
   );
 
   // Transfer the current frame to the native, scroll-snapping list. At the
-  // loop seam, rotate the real items so the visible tools stay together.
+  // loop seam, rotate the real items so the visible slides stay together.
   const takeControl = useCallback(() => {
     const list = listRef.current;
     const animation = loop.current;
@@ -385,7 +424,7 @@ export function TechnologySlider() {
   useEffect(() => {
     if (hovered || !inView) loop.current?.pause();
     else loop.current?.play();
-  }, [hovered, inView, motionAllowed, paused]);
+  }, [hovered, inView, motionAllowed, paused, showControls, totalItems]);
 
   const handleScroll = useCallback(() => {
     if (loop.current || animRef.current.frame !== null) {
@@ -403,6 +442,18 @@ export function TechnologySlider() {
         return;
       }
       const rtl = listRef.current ? isRtlDirection(listRef.current) : false;
+
+      if (event.target instanceof HTMLAnchorElement &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        event.preventDefault();
+        const links = listRef.current!.querySelectorAll<HTMLAnchorElement>(
+          "li:not([aria-hidden]) a",
+        );
+        const step = (event.key === "ArrowRight") !== rtl ? 1 : -1;
+        const next = Array.from(links).indexOf(event.target) + step;
+        links[(next + links.length) % links.length]?.focus();
+        return;
+      }
 
       if (event.key === "ArrowLeft") {
         event.preventDefault();
@@ -426,7 +477,7 @@ export function TechnologySlider() {
         <div className="flex flex-col items-center">
           <div className="relative mb-7 md:mb-8">
             <h2 id={eyebrowId} className="section-eyebrow">
-              {technologySectionCopy.eyebrow}
+              {copy.eyebrow}
             </h2>
             {motionAllowed && showControls && (
               <button
@@ -434,8 +485,8 @@ export function TechnologySlider() {
                 className={styles.motionControl}
                 aria-label={
                   paused
-                    ? technologySectionCopy.playLabel
-                    : technologySectionCopy.pauseLabel
+                    ? copy.playLabel
+                    : copy.pauseLabel
                 }
                 onClick={() => (paused ? setPaused(false) : takeControl())}
               >
@@ -454,13 +505,18 @@ export function TechnologySlider() {
               if (e.pointerType === "mouse") setHovered(true);
             }}
             onPointerLeave={() => setHovered(false)}
-            onFocus={takeControl}
+            onFocus={(event) => {
+              // Don't rotate a clicked link away from the pointer at the loop seam.
+              if (!(event.target instanceof HTMLAnchorElement) || event.target.matches(":focus-visible")) {
+                takeControl();
+              }
+            }}
           >
             {showControls && (
               <button
                 type="button"
-                data-slider-control=""
-                aria-label={technologySectionCopy.previousLabel}
+                data-slider-control={kind}
+                aria-label={copy.previousLabel}
                 onClick={() => navigate(-1)}
                 className={cn(
                   "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full",
@@ -479,7 +535,27 @@ export function TechnologySlider() {
 
             <div
               className={styles.sliderViewportWrap}
-              onPointerDown={takeControl}
+              onPointerDown={(event) => {
+                if (!(event.target as Element).closest("a")) takeControl();
+              }}
+              onTouchStart={(event) => {
+                const touch = event.touches[0];
+                touchStart.current = loop.current && touch && event.touches.length === 1
+                  ? { x: touch.clientX, y: touch.clientY }
+                  : null;
+              }}
+              onTouchEnd={(event) => {
+                // A gesture that starts on the moving track cannot use native
+                // scrolling until after handoff. Subsequent swipes are native.
+                const start = touchStart.current;
+                touchStart.current = null;
+                const end = event.changedTouches[0];
+                if (!start || !end || !listRef.current) return;
+                const dx = end.clientX - start.x;
+                if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(end.clientY - start.y)) {
+                  navigate((dx < 0) !== isRtlDirection(listRef.current) ? 1 : -1);
+                }
+              }}
               onWheel={(event) => {
                 if (event.deltaX) takeControl();
               }}
@@ -487,25 +563,25 @@ export function TechnologySlider() {
               <ul
                 ref={listRef}
                 tabIndex={0}
-                data-slider-track=""
+                data-slider-track={kind}
                 onScroll={handleScroll}
-                aria-label="Technologies"
+                aria-label={kind === "tool" ? "Technologies" : "Portfolio projects"}
                 className={cn(styles.sliderTrack, "scrollbar-none rounded-md")}
               >
                 {/* Keep the snap targets stationary when the loop hands off at its seam. */}
-                {tools.map((tool, slot) => (
+                {slides.map((item, slot) => (
                   <li key={slot} className={styles.sliderItem}>
-                    <span className="tech-name">{tool.name}</span>
+                    <SlideContent item={item} />
                   </li>
                 ))}
                 {motionAllowed &&
-                  tools.slice(0, visibleCount).map((tool) => (
+                  slides.slice(0, visibleCount).map((item) => (
                     <li
-                      key={"loop-" + tool.id}
+                      key={"loop-" + item.id}
                       aria-hidden="true"
                       className={styles.sliderItem}
                     >
-                      <span className="tech-name">{tool.name}</span>
+                      <SlideContent item={item} duplicate />
                     </li>
                   ))}
               </ul>
@@ -514,8 +590,8 @@ export function TechnologySlider() {
             {showControls && (
               <button
                 type="button"
-                data-slider-control=""
-                aria-label={technologySectionCopy.nextLabel}
+                data-slider-control={kind}
+                aria-label={copy.nextLabel}
                 onClick={() => navigate(1)}
                 className={cn(
                   "inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full",

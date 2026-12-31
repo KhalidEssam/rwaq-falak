@@ -29,12 +29,12 @@ test.describe("technology slider", () => {
     await page.evaluate(() => document.fonts.ready);
 
     const names = await page
-      .locator("[data-slider-track] > li:not([aria-hidden]) .tech-name")
+      .locator("[data-slider-track=tool] > li:not([aria-hidden]) .tech-name")
       .allTextContents();
     expect(names).toEqual(EXPECTED_TOOLS);
 
     const metrics = await page.evaluate(() => {
-      const list = document.querySelector<HTMLElement>("[data-slider-track]");
+      const list = document.querySelector<HTMLElement>("[data-slider-track=tool]");
       if (!list) return null;
       const visible = Number.parseInt(
         getComputedStyle(list).getPropertyValue("--slider-visible"),
@@ -65,7 +65,7 @@ test.describe("technology slider", () => {
   }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
-    const track = page.locator("[data-slider-track]");
+    const track = page.locator("[data-slider-track=tool]");
     // The track is already moving on fast loads. Target its stationary viewport.
     await track.locator("..").scrollIntoViewIfNeeded();
     const position = () =>
@@ -149,7 +149,7 @@ test.describe("technology slider", () => {
       const measurements = await page.evaluate(() => {
         const items = Array.from(
           document.querySelectorAll<HTMLLIElement>(
-            "[data-slider-track] > li:not([aria-hidden])",
+            "[data-slider-track=tool] > li:not([aria-hidden])",
           ),
         );
         return items.map((li) => {
@@ -182,7 +182,7 @@ test.describe("technology slider", () => {
     await page.goto("/");
     await page.evaluate(() => document.fonts.ready);
 
-    const list = page.locator("[data-slider-track]");
+    const list = page.locator("[data-slider-track=tool]");
     const prevBtn = page.locator('button[aria-label="Previous tools"]');
     const nextBtn = page.locator('button[aria-label="Next tools"]');
     const liveRegion = page
@@ -383,13 +383,13 @@ test.describe("technology slider", () => {
     const page = await context.newPage();
     await page.goto("/");
 
-    await expect(page.locator("[data-slider-control]")).toHaveCount(2);
-    for (const control of await page.locator("[data-slider-control]").all()) {
+    await expect(page.locator("[data-slider-control=tool]")).toHaveCount(2);
+    for (const control of await page.locator("[data-slider-control=tool]").all()) {
       await expect(control).toBeHidden();
     }
 
     const items = await page
-      .locator("[data-slider-track] > li:not([aria-hidden]) .tech-name")
+      .locator("[data-slider-track=tool] > li:not([aria-hidden]) .tech-name")
       .all();
     expect(items).toHaveLength(EXPECTED_TOOLS.length);
     for (const item of items) {

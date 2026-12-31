@@ -16,9 +16,9 @@ import {
   type Revision,
 } from "./model";
 
-export function database() {
+export function database(timeoutMs = 12000) {
   return neon(process.env.CMS_DATABASE_URL!, {
-    fetchOptions: { cache: "no-store", signal: AbortSignal.timeout(12000) },
+    fetchOptions: { cache: "no-store", signal: AbortSignal.timeout(timeoutMs) },
   });
 }
 
@@ -70,6 +70,22 @@ export const publications = cache(async (kind: Kind, slug?: string) => {
     ORDER BY array_position(layout.projects,id), published_at DESC
   `) as Publication[];
 });
+
+// Keep the optional homepage strip independent of case study bodies and media.
+export async function portfolioLinks() {
+  if (!process.env.CMS_DATABASE_URL) return [];
+  try {
+    return (await database(2500)`
+      SELECT slug, published_title AS title
+      FROM cms.posts LEFT JOIN cms.portfolio_layout layout ON kind='portfolio'
+      WHERE kind='portfolio' AND published_at IS NOT NULL
+      ORDER BY array_position(layout.projects,id), published_at DESC
+    `) as Pick<Publication, "slug" | "title">[];
+  } catch {
+    console.warn("Homepage portfolio links unavailable");
+    return [];
+  }
+}
 
 // Lists and language switches only need the published card, never the full editor document.
 export const blogCards = cache(async () => {

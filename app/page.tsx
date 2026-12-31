@@ -5,9 +5,12 @@ import { YoutaShowcase } from "@/components/products/YoutaShowcase";
 import { KDeckShowcase } from "@/components/products/KDeckShowcase";
 import { companyCopy } from "@/content/company";
 import { OperatingModel } from "@/components/home/OperatingModel";
+import { ProjectSlider } from "@/components/home/ProjectSlider";
 import { CloudPartners } from "@/components/home/CloudPartners";
 import { ContactCTA } from "@/components/home/ContactCTA";
 import { buildPageMetadata } from "@/lib/metadata";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -28,6 +31,7 @@ export default function HomePage() {
       <ProductShowcase />
       <KDeckShowcase />
       <YoutaShowcase />
+      <ProjectSlider />
       <OperatingModel />
       <CloudPartners />
       <ContactCTA />

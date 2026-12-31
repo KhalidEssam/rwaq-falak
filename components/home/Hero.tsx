@@ -1,7 +1,8 @@
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 import { OrbitalArtwork } from "@/components/brand/OrbitalArtwork";
-import { TechnologySlider } from "@/components/home/TechnologySlider";
+import { ShowcaseSlider } from "./ShowcaseSlider";
+import { technologies, technologySectionCopy } from "@/content/technologies";
 import { companyCopy } from "@/content/company";
 import styles from "./Hero.module.css";
 
@@ -55,7 +56,7 @@ export function Hero() {
       {/* Atmospheric Apricot + Lilac wash with Technology Slider & static orbital arcs */}
       <div className={styles.atmosphericWash}>
         <div className="pt-4 pb-6 md:pt-6 md:pb-8">
-          <TechnologySlider />
+          <ShowcaseSlider kind="tool" items={technologies} copy={technologySectionCopy} />
         </div>
         <div className={styles.heroOrbitFade}>
           <OrbitalArtwork variant="hero" />
